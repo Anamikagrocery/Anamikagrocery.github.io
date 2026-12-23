@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anamika Grocery</title>
+<style>
+ body{font-family:Arial,sans-serif;margin:0;background:#f4f8f2}
+ header{background:#2e7d32;color:#fff;padding:16px;text-align:center;font-size:22px}
+ input{width:96%;padding:10px;margin:8px 2%;font-size:16px}
+ h2{margin:12px;color:#2e7d32}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:10px}
+ .card{background:#fff;border-radius:8px;padding:10px;text-align:center}
+ .card button,#order{background:#2e7d32;color:#fff;border:0;padding:8px 12px;border-radius:6px;font-size:15px}
+ #cart{background:#fff;margin:10px;padding:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>Anamika Grocery</header>
+<input id="q" placeholder="सामान खोजें..." oninput="show()">
+<div id="list"></div>
+<div id="cart"><h3>आपका कार्ट</h3><div id="items">खाली</div>
+<p><b>कुल: ₹<span id="total">0</span></b></p>
+<input id="name" placeholder="आपका नाम">
+<input id="phone" placeholder="फ़ोन नंबर">
+<input id="addr" placeholder="पूरा पता">
+<button id="order" onclick="send()">ऑर्डर करें (WhatsApp)</button></div>
+<script>
+const SHOP_NUMBER="918319227541";
+const products=[
+ {c:"राशन",n:"नमक",p:10},
+ {c:"राशन",n:"आटा",p:840},
+ {c:"राशन",n:"शक्कर",p:65},
+ {c:"राशन",n:"बेसन (आशीर्वाद)",p:130},
+ {c:"राशन",n:"मैदा",p:50},
+ {c:"राशन",n:"दलिया",p:0},
+ {c:"राशन",n:"साबूदाना",p:0},
+ {c:"राशन",n:"सोयाबीन बड़ी",p:0},
+ {c:"राशन",n:"मूंगफली",p:0},
+ {c:"राशन",n:"पास्ता",p:0},
+ {c:"राशन",n:"तुअर दाल",p:0},
+ {c:"राशन",n:"मसूर दाल",p:0},
+ {c:"राशन",n:"मूंग दाल",p:0},
+ {c:"तेल और घी",n:"सांची घी",p:0},
+ {c:"तेल और घी",n:"सरसों तेल 1 लीटर",p:0},
+ {c:"तेल और घी",n:"सरसों तेल 500 ml",p:0},
+ {c:"तेल और घी",n:"दो फूल तेल 1 लीटर",p:0},
+ {c:"तेल और घी",n:"दो फूल तेल 500 ml",p:0},
+ {c:"मसाले",n:"गरम मसाला",p:0},
+ {c:"मसाले",n:"एवरेस्ट गरम मसाला",p:0},
+ {c:"मसाले",n:"चाट मसाला",p:0},
+ {c:"मसाले",n:"चिकन मसाला",p:0},
+ {c:"मसाले",n:"शाही बिरयानी मसाला",p:0},
+ {c:"मसाले",n:"शाही पनीर मसाला",p:0},
+ {c:"मसाले",n:"पनीर मसाला",p:0},
+ {c:"मसाले",n:"अचार",p:0},
+ {c:"चाय",n:"टाटा टी",p:0},
+ {c:"चाय",n:"रेड लेबल",p:0},
+ {c:"बिस्किट",n:"पारले-जी",p:0},
+ {c:"बिस्किट",n:"मैरी गोल्ड",p:0},
+ {c:"बिस्किट",n:"मोनाको",p:0},
+ {c:"बिस्किट",n:"क्रैक जैक",p:0},
+ {c:"बिस्किट",n:"गुड डे",p:0},
+ {c:"बिस्किट",n:"बॉर्नबॉन",p:0},
+ {c:"बिस्किट",n:"जिम जैम",p:0},
+ {c:"बिस्किट",n:"पतंजलि बिस्किट",p:0},
+ {c:"बिस्किट",n:"बाउंस बिस्किट",p:0},
+ {c:"नमकीन",n:"राकेश नमकीन (लॉन्ग)",p:0},
+ {c:"नमकीन",n:"राकेश नमकीन (पतला)",p:0},
+ {c:"नमकीन",n:"राकेश नमकीन (मोटा)",p:0},
+ {c:"नमकीन",n:"मिक्सचर",p:0},
+ {c:"नमकीन",n:"पपड़ी",p:0},
+ {c:"नमकीन",n:"बूंदी",p:0},
+ {c:"नमकीन",n:"व्रत वाला नमकीन",p:0},
+ {c:"नमकीन",n:"कुरकुरे",p:0},
+ {c:"शैम्पू और बाल",n:"डव शैम्पू",p:0},
+ {c:"शैम्पू और बाल",n:"मेडिकेयर",p:0},
+ {c:"शैम्पू और बाल",n:"वाटिका",p:0},
+ {c:"शैम्पू और बाल",n:"क्लिनिक प्लस",p:0},
+ {c:"शैम्पू और बाल",n:"केस किंग",p:0},
+ {c:"शैम्पू और बाल",n:"ट्रेसमी",p:0},
+ {c:"शैम्पू और बाल",n:"पैराशूट तेल",p:0},
+ {c:"शैम्पू और बाल",n:"केस किंग तेल",p:0},
+ {c:"स्किन केयर",n:"बोरो प्लस",p:0},
+ {c:"स्किन केयर",n:"ग्लिसरीन",p:0},
+ {c:"स्किन केयर",n:"कंफर्ट",p:0},
+ {c:"स्किन केयर",n:"स्किन फ्रूट",p:0},
+ {c:"स्किन केयर",n:"ओरोलिन",p:0},
+ {c:"स्किन केयर",n:"लिप बाम",p:0},
+ {c:"स्किन केयर",n:"हिमालया फेस वॉश",p:0},
+ {c:"स्किन केयर",n:"ग्लो एंड लवली",p:0},
+ {c:"नहाने का साबुन",n:"संतूर",p:0},
+ {c:"नहाने का साबुन",n:"पियर्स",p:0},
+ {c:"नहाने का साबुन",n:"डव साबुन",p:0},
+ {c:"नहाने का साबुन",n:"लक्स",p:0},
+ {c:"नहाने का साबुन",n:"गोदरेज नंबर 1",p:0},
+ {c:"कपड़े और बर्तन",n:"सर्फ़ टाइड",p:0},
+ {c:"कपड़े और बर्तन",n:"व्हील 500 ग्राम",p:0},
+ {c:"कपड़े और बर्तन",n:"व्हील 1 किलो",p:0},
+ {c:"कपड़े और बर्तन",n:"घड़ी 500 ग्राम",p:0},
+ {c:"कपड़े और बर्तन",n:"घड़ी 1 किलो",p:0},
+ {c:"कपड़े और बर्तन",n:"रिन साबुन",p:0},
+ {c:"कपड़े और बर्तन",n:"विम बार",p:0},
+ {c:"ओरल केयर और दवा",n:"क्लोज़अप",p:0},
+ {c:"ओरल केयर और दवा",n:"मैक्स फ्रेश",p:0},
+ {c:"ओरल केयर और दवा",n:"कोलगेट",p:0},
+ {c:"ओरल केयर और दवा",n:"पतंजलि कोलगेट",p:0},
+ {c:"ओरल केयर और दवा",n:"बबूल",p:0},
+ {c:"ओरल केयर और दवा",n:"इनो",p:0}
+];
+
+const cart={};
+function show(){
+ const q=document.getElementById('q').value.toLowerCase();
+ const cats={};
+ products.forEach((x,k)=>{if(x.n.toLowerCase().includes(q)){(cats[x.c]=cats[x.c]||[]).push(k)}});
+ let h='';
+ for(const c in cats){h+='<h2>'+c+'</h2><div class="grid">';
+  cats[c].forEach(k=>{const x=products[k];
+   h+='<div class="card"><div>'+x.n+'</div><div>₹'+x.p+'</div><button onclick="add('+k+',1)">+</button> <button onclick="add('+k+',-1)">-</button></div>'});
+  h+='</div>'}
+ document.getElementById('list').innerHTML=h;
+}
+function add(k,d){cart[k]=Math.max(0,(cart[k]||0)+d);draw()}
+function draw(){
+ let t=0,h='';
+ for(const k in cart){if(cart[k]>0){const x=products[k];t+=x.p*cart[k];h+=x.n+' x '+cart[k]+' = ₹'+x.p*cart[k]+'<br>'}}
+ document.getElementById('items').innerHTML=h||'खाली';
+ document.getElementById('total').textContent=t;
+}
+function send(){
+ let m='नया ऑर्डर\n',t=0;
+ for(const k in cart){if(cart[k]>0){const x=products[k];t+=x.p*cart[k];m+=x.n+' x '+cart[k]+'\n'}}
+ if(!t){alert('कार्ट खाली है');return}
+ m+='कुल: ₹'+t+'\nनाम: '+document.getElementById('name').value+'\nफ़ोन: '+document.getElementById('phone').value+'\nपता: '+document.getElementById('addr').value;
+ window.open('https://wa.me/'+SHOP_NUMBER+'?text='+encodeURIComponent(m));
+}
+show();
+</script>
+</body>
+</html>
