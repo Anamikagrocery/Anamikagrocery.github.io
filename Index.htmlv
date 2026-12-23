@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anamika Grocery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,serif;background:#f4f4f4;color:#222;padding-bottom:70px}
+.top{background:#d00;color:#fff;padding:12px;text-align:center;font-size:24px;font-weight:bold}
+.tick{background:#222;color:#fff;padding:6px;font-size:14px;overflow:hidden;white-space:nowrap}
+.tick span{display:inline-block;padding-left:100%;animation:t 18s linear infinite}
+@keyframes t{to{transform:translateX(-100%)}}
+.nav{background:#fff;border-bottom:3px solid #d00;padding:8px;display:flex;gap:8px;overflow-x:auto}
+.nav button{border:0;background:#eee;padding:8px 12px;border-radius:4px;white-space:nowrap}
+.nav button.on{background:#d00;color:#fff}
+#q{width:96%;margin:8px 2%;padding:10px;font-size:16px}
+.item{background:#fff;margin:6px 2%;padding:10px;border-left:4px solid #d00;display:flex;justify-content:space-between;align-items:center}
+.old{text-decoration:line-through;color:#888;font-size:13px}
+.off{background:#d00;color:#fff;font-size:12px;padding:1px 5px;margin-left:4px}
+.btn{background:#d00;color:#fff;border:0;padding:8px 14px;border-radius:4px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#222;color:#fff;padding:14px;display:flex;justify-content:space-between}
+.sheet{display:none;position:fixed;inset:0;background:#fff;overflow:auto;padding:14px;z-index:9}
+.sheet input,.sheet textarea{width:100%;padding:10px;margin:6px 0;font-size:16px}
+.pg{padding:14px;background:#fff;margin:8px 2%}
+</style>
+</head>
+<body>
+<div class="top">ANAMIKA GROCERY</div>
+<div class="tick"><span>Aaj ki taaza khabar: ghar baithe saaman mangaiye, order seedha dukaan tak. Anamika Grocery par aapka swagat hai.</span></div>
+<div class="nav" id="nav"></div>
+<input id="q" placeholder="Saaman khojein..." oninput="show()">
+<div id="list"></div>
+<div class="pg"><b>About Us</b><br>Anamika Grocery aapki apni kirana dukaan hai. Sahi daam, taaza saaman.</div>
+<div class="pg"><b>Contact Us</b><br>WhatsApp: 8319227541<br>Dukaan ka address yahan likhein</div>
+<div class="pg"><b>Terms and Conditions</b><br>Daam badal sakte hain. Order ke baad dukaan aapko confirm karegi. Saaman stock par nirbhar hai.</div>
+<div class="bar" onclick="openCart()"><span id="cnt">0 item</span><span id="tot">Rs 0 - Cart dekhein</span></div>
+
+<div class="sheet" id="cart">
+<h3>Aapka Cart</h3>
+<div id="cl"></div>
+<h4 id="ct"></h4>
+<input id="nm" placeholder="Aapka naam">
+<input id="ph" placeholder="Phone number" type="tel">
+<textarea id="ad" placeholder="Ghar ka address"></textarea>
+<button class="btn" onclick="order()">Order karein</button>
+<button class="btn" style="background:#555" onclick="cart.style.display='none'">Wapas</button>
+</div>
+
+<div class="sheet" id="done" style="text-align:center;padding-top:80px">
+<h2 style="color:#d00">Aapka order confirm ho gaya</h2>
+<h3 id="oid"></h3>
+<p>Dukaan aapse jaldi sampark karegi. Dhanyavaad!</p>
+<button class="btn" onclick="location.reload()">Naya order</button>
+</div>
+
+<script>
+const SHOP_NUMBER="918319227541";
+const ORDER_ENDPOINT="";
+const P=[
+["Atta/Daal","Tata namak",[["1kg",30]]],
+["Atta/Daal","Aata",[["5kg",190],["25kg",840]]],
+["Atta/Daal","Shakkar",[["1kg",65]]],
+["Atta/Daal","Besan",[["500g",65],["1kg",130]]],
+["Atta/Daal","Maida",[["500g",25],["1kg",50]]],
+["Atta/Daal","Daliya",[["500g",25],["1kg",50]]],
+["Atta/Daal","Sabudana",[["500g",80]]],
+["Atta/Daal","Toor daal",[["1kg",150]]],
+["Atta/Daal","Masoor daal",[["1kg",125]]],
+["Atta/Daal","Moong daal",[["1kg",120]]],
+["Atta/Daal","Moongfali",[["1kg",160]]],
+["Atta/Daal","Pasta",[["pack",60]]],
+["Dry Fruit","Kaju",[["1kg",1000]]],
+["Dry Fruit","Badam",[["1kg",1000]]],
+["Tel/Ghee","Sanchi ghee",[["200g",150],["500g",330]]],
+["Tel/Ghee","Sarson tel",[["500ml",120],["1L",220]]],
+["Tel/Ghee","Do phool tel",[["500ml",120],["1L",220]]],
+["Masale","Everest garam masala",[["60g",55]]],
+["Masale","Neeraj achaar",[["small",45],["big",90]]],
+["Chai","Tata Tea",[["10",10],["25",25],["60",60],["110",110]]],
+["Chai","Tata Tazza",[["10",10],["25",25],["60",60],["110",110]]],
+["Chai","Red Label",[["small",30],["big",125]]],
+["Snacks","Biscuit",[["5",5],["10",10]]],
+["Snacks","Haldiram namkeen",[["5",5],["10",10]]],
+["Snacks","Rakesh namkeen",[["pack",75]]]
+];
+let cat="All",C={};
+const cats=["All",...new Set(P.map(p=>p[0]))];
+nav.innerHTML=cats.map(c=>`<button onclick="cat='${c}';show()" class="${c==cat?'on':''}">${c}</button>`).join("");
+function show(){
+ const s=q.value.toLowerCase();
+ nav.querySelectorAll("button").forEach(b=>b.className=b.textContent==cat?"on":"");
+ let h="";
+ P.forEach((p,i)=>{
+  if((cat!="All"&&p[0]!=cat)||!p[1].toLowerCase().includes(s))return;
+  p[2].forEach((v,j)=>{
+   const k=i+"_"+j,n=C[k]||0;
+   let pr="Rs "+v[1];
+   if(v[1]>100)pr+=` <span class="old">Rs ${Math.round(v[1]/0.8)}</span><span class="off">20% OFF</span>`;
+   h+=`<div class="item"><div><b>${p[1]}</b> ${v[0]}<br>${pr}</div><div>${n?`<button class="btn" onclick="ch('${k}',-1)">-</button> ${n} <button class="btn" onclick="ch('${k}',1)">+</button>`:`<button class="btn" onclick="ch('${k}',1)">ADD</button>`}</div></div>`;
+  });
+ });
+ list.innerHTML=h;bar();
+}
+function ch(k,d){C[k]=Math.max(0,(C[k]||0)+d);show()}
+function rows(){return Object.keys(C).filter(k=>C[k]).map(k=>{const[a,b]=k.split("_"),p=P[a],v=p[2][b];return{n:p[1]+" "+v[0],q:C[k],pr:v[1]}})}
+function bar(){const r=rows();cnt.textContent=r.reduce((s,x)=>s+x.q,0)+" item";tot.textContent="Rs "+r.reduce((s,x)=>s+x.q*x.pr,0)+" - Cart dekhein"}
+function openCart(){const r=rows();cl.innerHTML=r.map(x=>`<p>${x.n} x ${x.q} = Rs ${x.q*x.pr}</p>`).join("");ct.textContent="Total: Rs "+r.reduce((s,x)=>s+x.q*x.pr,0);cart.style.display="block"}
+function order(){
+ const r=rows();if(!r.length||!nm.value||!ph.value||!ad.value){alert("Naam, phone, address aur saaman bharein");return}
+ const id="AG"+Date.now().toString().slice(-6);
+ const total=r.reduce((s,x)=>s+x.q*x.pr,0);
+ const msg="Naya order "+id+"\nNaam: "+nm.value+"\nPhone: "+ph.value+"\nAddress: "+ad.value+"\n"+r.map(x=>x.n+" x "+x.q).join("\n")+"\nTotal: Rs "+total;
+ if(ORDER_ENDPOINT){fetch(ORDER_ENDPOINT,{method:"POST",body:JSON.stringify({id,name:nm.value,phone:ph.value,address:ad.value,total,message:msg})})}
+ else{window.open("https://wa.me/"+SHOP_NUMBER+"?text="+encodeURIComponent(msg))}
+ oid.textContent="Order number: "+id;cart.style.display="none";done.style.display="block";
+}
+show();
+</script>
+</body>
+</html>
