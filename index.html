@@ -6,7 +6,7 @@
 <title>Anamika Grocery</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f3f4f6;color:#1c1c1c;padding-bottom:90px}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;color:#1c1c1c;padding-bottom:100px}
 .hdr{background:#f8cb46;padding:14px 14px 10px;position:sticky;top:0;z-index:5}
 .hdr h1{margin:0;font-size:22px;font-weight:800}
 .hdr small{font-size:13px;color:#444}
@@ -15,26 +15,23 @@ body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;backg
 .cats button{border:0;background:#f3f4f6;padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;white-space:nowrap}
 .cats button.on{background:#f8cb46}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
-@media(min-width:1000px){.grid{grid-template-columns:repeat(6,1fr)}}
 .card{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.card .nm{font-size:15px;font-weight:700}
-.card .sz{font-size:13px;color:#777;margin:2px 0 8px}
+.nm{font-size:15px;font-weight:700}
+.sz{font-size:13px;color:#777;margin:2px 0 8px}
 .pr{font-size:16px;font-weight:800}
 .old{text-decoration:line-through;color:#999;font-size:12px;margin-left:4px;font-weight:400}
 .off{display:inline-block;background:#2a9d3a;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;margin-top:4px}
-.add{width:100%;margin-top:10px;padding:10px;border:2px solid #2a9d3a;background:#fff;color:#2a9d3a;font-size:15px;font-weight:800;border-radius:10px;letter-spacing:1px}
+.add{width:100%;margin-top:10px;padding:10px;border:2px solid #2a9d3a;background:#fff;color:#2a9d3a;font-size:15px;font-weight:800;border-radius:10px}
 .qty{display:flex;align-items:center;justify-content:space-between;margin-top:10px;background:#2a9d3a;color:#fff;border-radius:10px;font-weight:800;font-size:17px}
 .qty button{background:none;border:0;color:#fff;font-size:22px;padding:6px 16px;font-weight:800}
 .info{background:#fff;margin:10px 12px;padding:14px;border-radius:14px;font-size:14px}
-.cartbar{position:fixed;left:10px;right:10px;bottom:10px;background:#f8cb46;border-radius:16px;padding:16px 18px;display:none;justify-content:space-between;align-items:center;font-weight:800;font-size:19px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
-.cartbar small{display:block;font-size:12px;font-weight:600}
-.sheet{display:none;position:fixed;inset:0;background:#f3f4f6;overflow:auto;padding:0 0 100px;z-index:9}
-.sh{background:#f8cb46;padding:16px;font-size:20px;font-weight:800;position:sticky;top:0}
+.cartbar{position:fixed;left:10px;right:10px;bottom:10px;background:#f8cb46;border-radius:16px;padding:16px 18px;display:none;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
+.sheet{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#f3f4f6;overflow:auto;padding-bottom:100px;z-index:9}
+.sh{background:#f8cb46;padding:16px;font-size:20px;font-weight:800}
 .box{background:#fff;margin:10px 12px;padding:14px;border-radius:14px}
 .row{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}
 .sheet input,.sheet textarea{width:100%;padding:13px;margin:6px 0;font-size:16px;border:1px solid #ddd;border-radius:10px}
-.cta{display:block;width:calc(100% - 24px);margin:12px;padding:17px;background:#f8cb46;border:0;border-radius:14px;font-size:19px;font-weight:800;letter-spacing:.5px}
+.cta{display:block;width:calc(100% - 24px);margin:12px;padding:17px;background:#f8cb46;border:0;border-radius:14px;font-size:19px;font-weight:800}
 .cta2{display:block;width:calc(100% - 24px);margin:12px;padding:14px;background:#fff;border:2px solid #ddd;border-radius:14px;font-size:16px;font-weight:700}
 .pay{border:2px solid #ddd;border-radius:12px;padding:14px;margin:8px 0;background:#fff}
 .pay.on{border-color:#2a9d3a;background:#f0fbf2}
@@ -53,10 +50,10 @@ body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;backg
 <div class="cats" id="nav"></div>
 <div class="grid" id="list"></div>
 <div class="info"><b>About Us</b><br>Anamika Grocery aapki apni kirana dukaan hai. Sahi daam, taaza saaman.</div>
-<div class="info"><b>Contact Us</b><br>WhatsApp: 8319227541<br>Dukaan ka address yahan likhein</div>
+<div class="info"><b>Contact Us</b><br>Kailash Nagar, Semra Kala, Panchmukhi Hanuman Mandir ke saamne<br>WhatsApp: 8319227541</div>
 <div class="info"><b>Terms and Conditions</b><br>Daam badal sakte hain. Order ke baad dukaan aapko confirm karegi. Saaman stock par nirbhar hai.</div>
 
-<div class="cartbar" id="cb" onclick="openCart()"><div><span id="cnt"></span><small id="cbs">Kul rakam</small></div><div>CART DEKHEIN &gt;</div></div>
+<div class="cartbar" id="cb" onclick="openCart()"><div id="cnt"></div><div>CART DEKHEIN &gt;</div></div>
 
 <div class="sheet" id="s1">
 <div class="sh">Aapka Cart</div>
@@ -109,4 +106,141 @@ body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;backg
 <div class="tr"><div class="dot"></div>Raaste mein</div>
 <div class="tr"><div class="dot"></div>Pahunch gaya</div>
 </div>
-<div class="box" id="dl
+<div class="box" id="dlv"></div>
+<button class="cta" onclick="location.reload()">NAYA ORDER</button>
+</div>
+
+<script>
+var UPI_ID="Anamikatradersrb@ybl";
+var ORDER_ENDPOINT="https://formspree.io/f/mpprklro";
+var P=[
+["Atta/Daal","Tata namak",[["1kg",30]]],
+["Atta/Daal","Aata",[["5kg",190],["25kg",840]]],
+["Atta/Daal","Shakkar",[["1kg",65]]],
+["Atta/Daal","Besan",[["500g",65],["1kg",130]]],
+["Atta/Daal","Maida",[["500g",25],["1kg",50]]],
+["Atta/Daal","Daliya",[["500g",25],["1kg",50]]],
+["Atta/Daal","Sabudana",[["500g",80]]],
+["Atta/Daal","Toor daal",[["1kg",150]]],
+["Atta/Daal","Masoor daal",[["1kg",125]]],
+["Atta/Daal","Moong daal",[["1kg",120]]],
+["Atta/Daal","Moongfali",[["1kg",160]]],
+["Atta/Daal","Pasta",[["pack",60]]],
+["Dry Fruit","Kaju",[["1kg",1000]]],
+["Dry Fruit","Badam",[["1kg",1000]]],
+["Tel/Ghee","Sanchi ghee",[["200g",150],["500g",330]]],
+["Tel/Ghee","Sarson tel",[["500ml",120],["1L",220]]],
+["Tel/Ghee","Do phool tel",[["500ml",120],["1L",220]]],
+["Masale","Everest garam masala",[["60g",55]]],
+["Masale","Neeraj achaar",[["small",45],["big",90]]],
+["Chai","Tata Tea",[["10",10],["25",25],["60",60],["110",110]]],
+["Chai","Tata Tazza",[["10",10],["25",25],["60",60],["110",110]]],
+["Chai","Red Label",[["small",30],["big",125]]],
+["Snacks","Biscuit",[["5",5],["10",10]]],
+["Snacks","Haldiram namkeen",[["5",5],["10",10]]],
+["Snacks","Rakesh namkeen",[["pack",75]]]
+];
+var cat="All",C={},pay="COD",loc="";
+var el=function(id){return document.getElementById(id)};
+var cats=["All"];
+P.forEach(function(p){if(cats.indexOf(p[0])<0)cats.push(p[0])});
+el("nav").innerHTML=cats.map(function(c){return '<button onclick="setCat(\''+c+'\')">'+c+'</button>'}).join("");
+function setCat(c){cat=c;show()}
+function show(){
+ var s=el("q").value.toLowerCase();
+ var bs=el("nav").getElementsByTagName("button");
+ for(var b=0;b<bs.length;b++){bs[b].className=(bs[b].textContent==cat)?"on":""}
+ var h="";
+ P.forEach(function(p,i){
+  if((cat!="All"&&p[0]!=cat)||p[1].toLowerCase().indexOf(s)<0)return;
+  p[2].forEach(function(v,j){
+   var k=i+"_"+j,n=C[k]||0;
+   var pr='<span class="pr">Rs '+v[1]+'</span>';
+   if(v[1]>100)pr+='<span class="old">Rs '+Math.round(v[1]/0.8)+'</span><br><span class="off">20% OFF</span>';
+   var btn=n?'<div class="qty"><button onclick="ch(\''+k+'\',-1)">-</button>'+n+'<button onclick="ch(\''+k+'\',1)">+</button></div>':'<button class="add" onclick="ch(\''+k+'\',1)">ADD</button>';
+   h+='<div class="card"><div><div class="nm">'+p[1]+'</div><div class="sz">'+v[0]+'</div>'+pr+'</div>'+btn+'</div>';
+  });
+ });
+ el("list").innerHTML=h;
+ bar();
+}
+function ch(k,d){C[k]=Math.max(0,(C[k]||0)+d);show()}
+function rows(){
+ var out=[];
+ Object.keys(C).forEach(function(k){
+  if(!C[k])return;
+  var a=k.split("_"),p=P[a[0]],v=p[2][a[1]];
+  out.push({n:p[1]+" "+v[0],q:C[k],pr:v[1]});
+ });
+ return out;
+}
+function total(){return rows().reduce(function(s,x){return s+x.q*x.pr},0)}
+function bar(){
+ var n=rows().reduce(function(s,x){return s+x.q},0);
+ el("cb").style.display=n?"flex":"none";
+ el("cnt").textContent=n+" item | Rs "+total();
+}
+function go(n){
+ ["s1","s2","s3","s4"].forEach(function(id,i){el(id).style.display=(i+1==n)?"block":"none"});
+ window.scrollTo(0,0);
+}
+function openCart(){
+ var r=rows();
+ if(!r.length){alert("Pehle kuch saaman jodein");return}
+ el("cl").innerHTML=r.map(function(x){return '<div class="row"><span>'+x.n+' x '+x.q+'</span><b>Rs '+(x.q*x.pr)+'</b></div>'}).join("");
+ el("ct").textContent="Rs "+total();
+ go(1);
+}
+function chkAddr(){
+ if(!el("nm").value||!el("ph").value||!el("ad").value){alert("Naam, phone aur address bharein");return}
+ el("upiamt").textContent="Amount: Rs "+total();
+ el("sum").textContent="Rs "+total();
+ go(3);
+}
+function setPay(m){
+ pay=m;
+ el("p1").className="pay"+(m=="COD"?" on":"");
+ el("p2").className="pay"+(m=="UPI"?" on":"");
+ el("upibox").style.display=(m=="UPI")?"block":"none";
+ el("obtn").textContent=(m=="UPI")?"MAINE PAY KAR DIYA - ORDER KAREIN":"ORDER KAREIN";
+}
+function copyUpi(){
+ if(navigator.clipboard){navigator.clipboard.writeText(UPI_ID)}
+ alert("UPI ID copy ho gayi");
+}
+function getLoc(){
+ var m=el("locmsg");
+ if(!navigator.geolocation){m.textContent="Is phone mein location nahi chal rahi";return}
+ m.textContent="Location dhundh rahe hain...";
+ navigator.geolocation.getCurrentPosition(function(p){
+  loc="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;
+  m.textContent="Location mil gayi, dhanyavaad";
+ },function(){m.textContent="Location nahi mili, kripya address likh dein"});
+}
+function order(){
+ var r=rows();
+ var id="AG"+String(Date.now()).slice(-6);
+ var t=total();
+ var mode=(pay=="UPI")?"UPI (customer ne pay karne ka bola, apne phone par check karein)":"Cash on Delivery";
+ var items=r.map(function(x){return x.n+" x "+x.q}).join("\n");
+ var msg="Naya order "+id+"\nNaam: "+el("nm").value+"\nPhone: "+el("ph").value+"\nAddress: "+el("ad").value+"\nLocation: "+(loc||"nahi di")+"\n"+items+"\nTotal: Rs "+t+"\nPayment: "+mode;
+ var btn=el("obtn");
+ btn.disabled=true;btn.textContent="Order ja raha hai...";
+ fetch(ORDER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({order_id:id,name:el("nm").value,phone:el("ph").value,address:el("ad").value,location:loc,total:t,payment:mode,message:msg})})
+ .then(function(res){
+  if(!res.ok)throw new Error("fail");
+  el("oid").textContent="Order number: "+id;
+  el("pmode").textContent="Payment: "+((pay=="UPI")?"UPI, dukaan check karke confirm karegi":"Cash on Delivery")+" | Total Rs "+t;
+  el("dlv").innerHTML="<b>Delivery ka pata</b><br>"+el("nm").value+", "+el("ph").value+"<br>"+el("ad").value+(loc?"<br><a href='"+loc+"'>Map par dekhein</a>":"");
+  go(4);
+ })
+ .catch(function(){
+  btn.disabled=false;btn.textContent="ORDER KAREIN";
+  alert("Order nahi ja paya. Internet check karke dobara koshish karein, ya dukaan ko call karein.");
+ });
+}
+go(0);
+show();
+</script>
+</body>
+</html>
