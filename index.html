@@ -7,9 +7,12 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;color:#1c1c1c;padding-bottom:100px}
-.hdr{background:#f8cb46;padding:14px 14px 10px;position:sticky;top:0;z-index:5}
-.hdr h1{margin:0;font-size:22px;font-weight:800}
-.hdr small{font-size:13px;color:#444}
+.hdr{background:#f8cb46;padding:12px 14px 10px;position:sticky;top:0;z-index:5}
+.hrow{display:flex;justify-content:space-between;align-items:center}
+.hdr h1{margin:0;font-size:21px;font-weight:800}
+.eta{font-size:14px;font-weight:800;margin-top:2px}
+.loc{font-size:12px;color:#444}
+.myo{background:#fff;border:0;border-radius:18px;padding:8px 14px;font-size:14px;font-weight:800}
 #q{width:100%;margin-top:10px;padding:12px 14px;font-size:16px;border:0;border-radius:12px;background:#fff}
 .cats{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#fff}
 .cats button{border:0;background:#f3f4f6;padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;white-space:nowrap}
@@ -39,27 +42,46 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 .stp{display:flex;gap:6px;padding:10px 12px;font-size:12px;font-weight:700}
 .stp div{flex:1;text-align:center;padding:7px;background:#e5e7eb;border-radius:8px}
 .stp .on{background:#f8cb46}
-.tr{display:flex;align-items:center;margin:16px 0;opacity:.35;font-size:16px;font-weight:600}
+.tr{display:flex;align-items:center;margin:14px 0;opacity:.35;font-size:16px;font-weight:600}
 .tr.on{opacity:1}
 .dot{width:24px;height:24px;border-radius:50%;background:#bbb;margin-right:14px;flex:none}
 .tr.on .dot{background:#2a9d3a}
+.warn{background:#fff3cd;padding:12px;border-radius:10px;font-size:14px}
 </style>
 </head>
 <body>
-<div class="hdr"><h1>Anamika Grocery</h1><small>Ghar baithe saaman mangaiye</small><input id="q" placeholder="Saaman khojein..." oninput="show()"></div>
+<div class="hdr">
+<div class="hrow"><div><h1>Anamika Grocery</h1><div class="eta" id="eta">Location dhundh rahe hain...</div><div class="loc" id="locline"></div></div><button class="myo" onclick="openOrders()">Mere orders</button></div>
+<input id="q" placeholder="Saaman khojein..." oninput="show()">
+</div>
 <div class="cats" id="nav"></div>
 <div class="grid" id="list"></div>
 <div class="info"><b>About Us</b><br>Anamika Grocery aapki apni kirana dukaan hai. Sahi daam, taaza saaman.</div>
 <div class="info"><b>Contact Us</b><br>Kailash Nagar, Semra Kala, Panchmukhi Hanuman Mandir ke saamne<br>WhatsApp: 8319227541</div>
-<div class="info"><b>Terms and Conditions</b><br>Daam badal sakte hain. Order ke baad dukaan aapko confirm karegi. Saaman stock par nirbhar hai.</div>
+<div class="info"><b>Terms and Conditions</b><br>Daam badal sakte hain. Order ke baad dukaan aapko confirm karegi. Saaman stock par nirbhar hai. Delivery 3 km tak.</div>
 
 <div class="cartbar" id="cb" onclick="openCart()"><div id="cnt"></div><div>CART DEKHEIN &gt;</div></div>
+
+<div class="sheet" id="sl">
+<div class="sh">Login karein</div>
+<div class="box">
+<p style="margin:0 0 8px">Order karne ke liye apna naam aur phone number daalein.</p>
+<input id="lnm" placeholder="Aapka naam">
+<input id="lph" placeholder="Phone number" type="tel">
+</div>
+<button class="cta" onclick="doLogin()">LOGIN KAREIN</button>
+<button class="cta2" onclick="go(0)">Wapas</button>
+</div>
 
 <div class="sheet" id="s1">
 <div class="sh">Aapka Cart</div>
 <div class="stp"><div class="on">1 Cart</div><div>2 Address</div><div>3 Payment</div></div>
 <div class="box" id="cl"></div>
-<div class="box"><div class="row"><b>Total</b><b id="ct"></b></div></div>
+<div class="box">
+<div class="row"><span>Saaman</span><span id="ct"></span></div>
+<div class="row"><span>Delivery charge</span><span id="dc"></span></div>
+<div class="row"><b>Total</b><b id="gt"></b></div>
+</div>
 <button class="cta" onclick="go(2)">AAGE BADHEIN</button>
 <button class="cta2" onclick="go(0)">Aur saaman jodein</button>
 </div>
@@ -71,7 +93,6 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <input id="nm" placeholder="Aapka naam">
 <input id="ph" placeholder="Phone number" type="tel">
 <textarea id="ad" rows="3" placeholder="Ghar ka poora address"></textarea>
-<button class="cta2" style="width:100%;margin:6px 0" onclick="getLoc()">Meri location use karein</button>
 <p id="locmsg" style="font-size:13px;margin:4px 0"></p>
 </div>
 <button class="cta" onclick="chkAddr()">AAGE BADHEIN</button>
@@ -92,7 +113,7 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <p style="font-size:13px;margin:8px 0 0">Payment karke neeche button dabayein.</p>
 </div>
 </div>
-<div class="box"><div class="row"><b>Kul rakam</b><b id="sum"></b></div></div>
+<div class="box"><div class="row"><b>Kul rakam (delivery ke saath)</b><b id="sum"></b></div></div>
 <button class="cta" id="obtn" onclick="order()">ORDER KAREIN</button>
 <button class="cta2" onclick="go(2)">Wapas</button>
 </div>
@@ -107,12 +128,20 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <div class="tr"><div class="dot"></div>Pahunch gaya</div>
 </div>
 <div class="box" id="dlv"></div>
-<button class="cta" onclick="location.reload()">NAYA ORDER</button>
+<button class="cta" onclick="go(0)">AUR SAAMAN CHUNEIN</button>
+<button class="cta2" onclick="openOrders()">Mere orders dekhein</button>
+</div>
+
+<div class="sheet" id="s5">
+<div class="sh">Mere orders</div>
+<div id="olist"></div>
+<button class="cta2" onclick="go(0)">Wapas</button>
 </div>
 
 <script>
 var UPI_ID="Anamikatradersrb@ybl";
 var ORDER_ENDPOINT="https://formspree.io/f/mpprklro";
+var SHOP_LAT=23.2730780,SHOP_LNG=77.4351624;
 var P=[
 ["Atta/Daal","Tata namak",[["1kg",30]]],
 ["Atta/Daal","Aata",[["5kg",190],["25kg",840]]],
@@ -140,12 +169,50 @@ var P=[
 ["Snacks","Haldiram namkeen",[["5",5],["10",10]]],
 ["Snacks","Rakesh namkeen",[["pack",75]]]
 ];
-var cat="All",C={},pay="COD",loc="";
+var cat="All",C={},pay="COD",loc="",dist=null,user=null,pending=false;
 var el=function(id){return document.getElementById(id)};
+try{user=JSON.parse(localStorage.getItem("ag_user")||"null")}catch(e){}
 var cats=["All"];
 P.forEach(function(p){if(cats.indexOf(p[0])<0)cats.push(p[0])});
 el("nav").innerHTML=cats.map(function(c){return '<button onclick="setCat(\''+c+'\')">'+c+'</button>'}).join("");
 function setCat(c){cat=c;show()}
+
+function km(la1,lo1,la2,lo2){
+ var R=6371,t=Math.PI/180;
+ var dla=(la2-la1)*t,dlo=(lo2-lo1)*t;
+ var a=Math.sin(dla/2)*Math.sin(dla/2)+Math.cos(la1*t)*Math.cos(la2*t)*Math.sin(dlo/2)*Math.sin(dlo/2);
+ return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function fee(){
+ if(dist===null)return null;
+ if(dist<=0.3)return 30;
+ if(dist<=1)return 60;
+ if(dist<=2)return 86;
+ if(dist<=3)return 120;
+ return -1;
+}
+function mins(){
+ if(dist===null)return 0;
+ if(dist<=0.3)return 10;
+ if(dist<=1)return 15;
+ if(dist<=2)return 20;
+ return 25;
+}
+function getLocation(){
+ if(!navigator.geolocation){el("eta").textContent="Location nahi chal rahi";return}
+ navigator.geolocation.getCurrentPosition(function(p){
+  loc="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;
+  dist=km(SHOP_LAT,SHOP_LNG,p.coords.latitude,p.coords.longitude);
+  var f=fee();
+  if(f===-1){el("eta").textContent="Aapke area mein delivery nahi hai";el("locline").textContent="Delivery sirf 3 km tak. Aapki doori "+dist.toFixed(1)+" km"}
+  else{el("eta").textContent=mins()+" minute mein delivery";el("locline").textContent="Doori "+dist.toFixed(1)+" km | Delivery Rs "+f}
+  bar();
+ },function(){
+  el("eta").textContent="Location dena zaroori hai";
+  el("locline").innerHTML='<a href="#" onclick="getLocation();return false" style="color:#000;font-weight:700">Dobara koshish karein</a>';
+ });
+}
+
 function show(){
  var s=el("q").value.toLowerCase();
  var bs=el("nav").getElementsByTagName("button");
@@ -164,7 +231,10 @@ function show(){
  el("list").innerHTML=h;
  bar();
 }
-function ch(k,d){C[k]=Math.max(0,(C[k]||0)+d);show()}
+function ch(k,d){
+ if(!user){pending=true;go(6);return}
+ C[k]=Math.max(0,(C[k]||0)+d);show();
+}
 function rows(){
  var out=[];
  Object.keys(C).forEach(function(k){
@@ -181,20 +251,35 @@ function bar(){
  el("cnt").textContent=n+" item | Rs "+total();
 }
 function go(n){
- ["s1","s2","s3","s4"].forEach(function(id,i){el(id).style.display=(i+1==n)?"block":"none"});
+ var ids=["s0","s1","s2","s3","s4","s5","sl"];
+ ids.forEach(function(id,i){var e=el(id);if(e)e.style.display=(i==n)?"block":"none"});
  window.scrollTo(0,0);
+}
+function doLogin(){
+ var n=el("lnm").value.trim(),p=el("lph").value.trim();
+ if(!n||p.length<10){alert("Naam aur 10 anko ka phone number daalein");return}
+ user={name:n,phone:p};
+ try{localStorage.setItem("ag_user",JSON.stringify(user))}catch(e){}
+ fetch(ORDER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({event:"Naya customer login",name:n,phone:p,location:loc||"nahi di"})}).catch(function(){});
+ go(0);
 }
 function openCart(){
  var r=rows();
  if(!r.length){alert("Pehle kuch saaman jodein");return}
+ if(dist===null){alert("Pehle location allow karein");getLocation();return}
+ var f=fee();
+ if(f===-1){alert("Aapke area mein delivery nahi hai (3 km tak hi)");return}
  el("cl").innerHTML=r.map(function(x){return '<div class="row"><span>'+x.n+' x '+x.q+'</span><b>Rs '+(x.q*x.pr)+'</b></div>'}).join("");
  el("ct").textContent="Rs "+total();
+ el("dc").textContent="Rs "+f;
+ el("gt").textContent="Rs "+(total()+f);
  go(1);
 }
 function chkAddr(){
  if(!el("nm").value||!el("ph").value||!el("ad").value){alert("Naam, phone aur address bharein");return}
- el("upiamt").textContent="Amount: Rs "+total();
- el("sum").textContent="Rs "+total();
+ var g=total()+fee();
+ el("upiamt").textContent="Amount: Rs "+g;
+ el("sum").textContent="Rs "+g;
  go(3);
 }
 function setPay(m){
@@ -208,30 +293,39 @@ function copyUpi(){
  if(navigator.clipboard){navigator.clipboard.writeText(UPI_ID)}
  alert("UPI ID copy ho gayi");
 }
-function getLoc(){
- var m=el("locmsg");
- if(!navigator.geolocation){m.textContent="Is phone mein location nahi chal rahi";return}
- m.textContent="Location dhundh rahe hain...";
- navigator.geolocation.getCurrentPosition(function(p){
-  loc="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;
-  m.textContent="Location mil gayi, dhanyavaad";
- },function(){m.textContent="Location nahi mili, kripya address likh dein"});
+function myOrders(){
+ try{return JSON.parse(localStorage.getItem("ag_orders")||"[]")}catch(e){return[]}
+}
+function openOrders(){
+ var o=myOrders();
+ var h="";
+ if(!o.length)h='<div class="box">Abhi tak koi order nahi hai.</div>';
+ o.slice().reverse().forEach(function(x){
+  h+='<div class="box"><b>'+x.id+'</b><br>'+x.time+'<br>'+x.items+'<br>Total: Rs '+x.total+'<br>Payment: '+x.mode+'<br><b style="color:#2a9d3a">Status: Order mil gaya</b></div>';
+ });
+ el("olist").innerHTML=h;
+ go(5);
 }
 function order(){
  var r=rows();
  var id="AG"+String(Date.now()).slice(-6);
- var t=total();
+ var t=total(),f=fee(),g=t+f;
  var mode=(pay=="UPI")?"UPI (customer ne pay karne ka bola, apne phone par check karein)":"Cash on Delivery";
- var items=r.map(function(x){return x.n+" x "+x.q}).join("\n");
- var msg="Naya order "+id+"\nNaam: "+el("nm").value+"\nPhone: "+el("ph").value+"\nAddress: "+el("ad").value+"\nLocation: "+(loc||"nahi di")+"\n"+items+"\nTotal: Rs "+t+"\nPayment: "+mode;
+ var items=r.map(function(x){return x.n+" x "+x.q}).join(", ");
+ var msg="Naya order "+id+"\nNaam: "+el("nm").value+"\nPhone: "+el("ph").value+"\nAddress: "+el("ad").value+"\nLocation: "+loc+"\nDoori: "+dist.toFixed(2)+" km\n"+items+"\nSaaman: Rs "+t+"\nDelivery: Rs "+f+"\nTotal: Rs "+g+"\nPayment: "+mode;
  var btn=el("obtn");
  btn.disabled=true;btn.textContent="Order ja raha hai...";
- fetch(ORDER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({order_id:id,name:el("nm").value,phone:el("ph").value,address:el("ad").value,location:loc,total:t,payment:mode,message:msg})})
+ fetch(ORDER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({order_id:id,name:el("nm").value,phone:el("ph").value,address:el("ad").value,location:loc,total:g,payment:mode,message:msg})})
  .then(function(res){
   if(!res.ok)throw new Error("fail");
+  var o=myOrders();
+  o.push({id:id,time:new Date().toLocaleString(),items:items,total:g,mode:(pay=="UPI")?"UPI":"Cash on Delivery"});
+  try{localStorage.setItem("ag_orders",JSON.stringify(o))}catch(e){}
   el("oid").textContent="Order number: "+id;
-  el("pmode").textContent="Payment: "+((pay=="UPI")?"UPI, dukaan check karke confirm karegi":"Cash on Delivery")+" | Total Rs "+t;
-  el("dlv").innerHTML="<b>Delivery ka pata</b><br>"+el("nm").value+", "+el("ph").value+"<br>"+el("ad").value+(loc?"<br><a href='"+loc+"'>Map par dekhein</a>":"");
+  el("pmode").textContent="Payment: "+((pay=="UPI")?"UPI, dukaan check karke confirm karegi":"Cash on Delivery")+" | Total Rs "+g;
+  el("dlv").innerHTML="<b>Delivery ka pata</b><br>"+el("nm").value+", "+el("ph").value+"<br>"+el("ad").value;
+  C={};show();
+  btn.disabled=false;btn.textContent="ORDER KAREIN";
   go(4);
  })
  .catch(function(){
@@ -239,8 +333,20 @@ function order(){
   alert("Order nahi ja paya. Internet check karke dobara koshish karein, ya dukaan ko call karein.");
  });
 }
+if(user){el("nm").value=user.name;el("ph").value=user.phone}
+var _go=go;
+go=function(n){
+ if(n==6){_go(6);return}
+ _go(n);
+};
+var _doLogin=doLogin;
+doLogin=function(){
+ _doLogin();
+ if(user){el("nm").value=user.name;el("ph").value=user.phone}
+};
 go(0);
 show();
+getLocation();
 </script>
 </body>
 </html>
