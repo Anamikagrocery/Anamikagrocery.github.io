@@ -18,11 +18,17 @@ body{margin:0;font-family:Georgia,serif;background:#f4f4f4;color:#222;padding-bo
 .item{background:#fff;margin:6px 2%;padding:10px;border-left:4px solid #d00;display:flex;justify-content:space-between;align-items:center}
 .old{text-decoration:line-through;color:#888;font-size:13px}
 .off{background:#d00;color:#fff;font-size:12px;padding:1px 5px;margin-left:4px}
-.btn{background:#d00;color:#fff;border:0;padding:8px 14px;border-radius:4px}
+.btn{background:#d00;color:#fff;border:0;padding:8px 14px;border-radius:4px;font-size:15px}
 .bar{position:fixed;bottom:0;left:0;right:0;background:#222;color:#fff;padding:14px;display:flex;justify-content:space-between}
 .sheet{display:none;position:fixed;inset:0;background:#fff;overflow:auto;padding:14px;z-index:9}
 .sheet input,.sheet textarea{width:100%;padding:10px;margin:6px 0;font-size:16px}
 .pg{padding:14px;background:#fff;margin:8px 2%}
+.pay{border:2px solid #ddd;border-radius:6px;padding:10px;margin:6px 0}
+.pay.on{border-color:#d00;background:#fff3f3}
+.upi{display:none;background:#f9f9f9;padding:10px;border-radius:6px;margin:6px 0}
+.steps{display:flex;justify-content:space-between;margin:16px 0;font-size:13px}
+.steps div{flex:1;text-align:center;padding:6px;background:#eee;margin:0 2px}
+.steps .on{background:#d00;color:#fff}
 </style>
 </head>
 <body>
@@ -43,20 +49,34 @@ body{margin:0;font-family:Georgia,serif;background:#f4f4f4;color:#222;padding-bo
 <input id="nm" placeholder="Aapka naam">
 <input id="ph" placeholder="Phone number" type="tel">
 <textarea id="ad" placeholder="Ghar ka address"></textarea>
-<button class="btn" onclick="order()">Order karein</button>
+<button class="btn" style="background:#555" onclick="getLoc()">Meri location bhejein</button>
+<p id="locmsg" style="font-size:13px"></p>
+<h4>Payment ka tarika</h4>
+<div class="pay on" id="p1" onclick="setPay('COD')">Cash on Delivery (saaman aane par paise dein)</div>
+<div class="pay" id="p2" onclick="setPay('UPI')">UPI se abhi payment karein</div>
+<div class="upi" id="upibox">
+<p>Is UPI ID par payment karein:</p>
+<p><b id="upiid">Anamikatradersrb@ybl</b></p>
+<p id="upiamt"></p>
+<button class="btn" style="background:#555" onclick="copyUpi()">UPI ID copy karein</button>
+<p style="font-size:13px">Payment ke baad neeche "Maine pay kar diya" dabayein.</p>
+</div>
+<button class="btn" id="obtn" onclick="order()">Order karein</button>
 <button class="btn" style="background:#555" onclick="cart.style.display='none'">Wapas</button>
 </div>
 
-<div class="sheet" id="done" style="text-align:center;padding-top:80px">
+<div class="sheet" id="done" style="text-align:center;padding-top:50px">
 <h2 style="color:#d00">Aapka order confirm ho gaya</h2>
 <h3 id="oid"></h3>
+<p id="pmode"></p>
+<div class="steps"><div class="on">Order mila</div><div>Packing</div><div>Raaste mein</div><div>Pahunch gaya</div></div>
 <p>Dukaan aapse jaldi sampark karegi. Dhanyavaad!</p>
 <button class="btn" onclick="location.reload()">Naya order</button>
 </div>
 
 <script>
-const SHOP_NUMBER="918319227541";
-const ORDER_ENDPOINT="";
+const UPI_ID="Anamikatradersrb@ybl";
+const ORDER_ENDPOINT="https://formspree.io/f/mpprklro";
 const P=[
 ["Atta/Daal","Tata namak",[["1kg",30]]],
 ["Atta/Daal","Aata",[["5kg",190],["25kg",840]]],
@@ -84,9 +104,9 @@ const P=[
 ["Snacks","Haldiram namkeen",[["5",5],["10",10]]],
 ["Snacks","Rakesh namkeen",[["pack",75]]]
 ];
-let cat="All",C={};
+let cat="All",C={},pay="COD",loc="";
 const cats=["All",...new Set(P.map(p=>p[0]))];
-nav.innerHTML=cats.map(c=>`<button onclick="cat='${c}';show()" class="${c==cat?'on':''}">${c}</button>`).join("");
+nav.innerHTML=cats.map(c=>`<button onclick="cat='${c}';show()">${c}</button>`).join("");
 function show(){
  const s=q.value.toLowerCase();
  nav.querySelectorAll("button").forEach(b=>b.className=b.textContent==cat?"on":"");
@@ -104,16 +124,44 @@ function show(){
 }
 function ch(k,d){C[k]=Math.max(0,(C[k]||0)+d);show()}
 function rows(){return Object.keys(C).filter(k=>C[k]).map(k=>{const[a,b]=k.split("_"),p=P[a],v=p[2][b];return{n:p[1]+" "+v[0],q:C[k],pr:v[1]}})}
-function bar(){const r=rows();cnt.textContent=r.reduce((s,x)=>s+x.q,0)+" item";tot.textContent="Rs "+r.reduce((s,x)=>s+x.q*x.pr,0)+" - Cart dekhein"}
-function openCart(){const r=rows();cl.innerHTML=r.map(x=>`<p>${x.n} x ${x.q} = Rs ${x.q*x.pr}</p>`).join("");ct.textContent="Total: Rs "+r.reduce((s,x)=>s+x.q*x.pr,0);cart.style.display="block"}
-function order(){
- const r=rows();if(!r.length||!nm.value||!ph.value||!ad.value){alert("Naam, phone, address aur saaman bharein");return}
+function total(){return rows().reduce((s,x)=>s+x.q*x.pr,0)}
+function bar(){const r=rows();cnt.textContent=r.reduce((s,x)=>s+x.q,0)+" item";tot.textContent="Rs "+total()+" - Cart dekhein"}
+function openCart(){const r=rows();cl.innerHTML=r.map(x=>`<p>${x.n} x ${x.q} = Rs ${x.q*x.pr}</p>`).join("");ct.textContent="Total: Rs "+total();upiamt.textContent="Amount: Rs "+total();cart.style.display="block"}
+function setPay(m){
+ pay=m;
+ p1.className="pay"+(m=="COD"?" on":"");
+ p2.className="pay"+(m=="UPI"?" on":"");
+ upibox.style.display=m=="UPI"?"block":"none";
+ obtn.textContent=m=="UPI"?"Maine pay kar diya - Order karein":"Order karein";
+}
+function copyUpi(){navigator.clipboard&&navigator.clipboard.writeText(UPI_ID);alert("UPI ID copy ho gayi")}
+function getLoc(){
+ if(!navigator.geolocation){locmsg.textContent="Is phone mein location nahi chal rahi";return}
+ locmsg.textContent="Location dhundh rahe hain...";
+ navigator.geolocation.getCurrentPosition(function(p){
+  loc="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;
+  locmsg.textContent="Location mil gayi, dhanyavaad";
+ },function(){locmsg.textContent="Location nahi mili, kripya address likh dein"});
+}
+async function order(){
+ const r=rows();
+ if(!r.length||!nm.value||!ph.value||!ad.value){alert("Naam, phone, address aur saaman bharein");return}
  const id="AG"+Date.now().toString().slice(-6);
- const total=r.reduce((s,x)=>s+x.q*x.pr,0);
- const msg="Naya order "+id+"\nNaam: "+nm.value+"\nPhone: "+ph.value+"\nAddress: "+ad.value+"\n"+r.map(x=>x.n+" x "+x.q).join("\n")+"\nTotal: Rs "+total;
- if(ORDER_ENDPOINT){fetch(ORDER_ENDPOINT,{method:"POST",body:JSON.stringify({id,name:nm.value,phone:ph.value,address:ad.value,total,message:msg})})}
- else{window.open("https://wa.me/"+SHOP_NUMBER+"?text="+encodeURIComponent(msg))}
- oid.textContent="Order number: "+id;cart.style.display="none";done.style.display="block";
+ const t=total();
+ const mode=pay=="UPI"?"UPI (customer ne pay karne ka bola, apne phone par check karein)":"Cash on Delivery";
+ const msg="Naya order "+id+"\nNaam: "+nm.value+"\nPhone: "+ph.value+"\nAddress: "+ad.value+"\nLocation: "+(loc||"nahi di")+"\n"+r.map(x=>x.n+" x "+x.q).join("\n")+"\nTotal: Rs "+t+"\nPayment: "+mode;
+ obtn.disabled=true;obtn.textContent="Order ja raha hai...";
+ try{
+  const res=await fetch(ORDER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({order_id:id,name:nm.value,phone:ph.value,address:ad.value,location:loc,total:t,payment:mode,message:msg})});
+  if(!res.ok)throw new Error("fail");
+ }catch(e){
+  obtn.disabled=false;obtn.textContent="Order karein";
+  alert("Order nahi ja paya. Internet check karke dobara koshish karein, ya dukaan ko call karein.");
+  return;
+ }
+ oid.textContent="Order number: "+id;
+ pmode.textContent="Payment: "+(pay=="UPI"?"UPI, dukaan check karke confirm karegi":"Cash on Delivery")+" | Total Rs "+t;
+ cart.style.display="none";done.style.display="block";
 }
 show();
 </script>
