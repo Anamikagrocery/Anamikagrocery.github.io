@@ -19,16 +19,24 @@ body{margin:0;font-family:Georgia,serif;background:#f4f4f4;color:#222;padding-bo
 .old{text-decoration:line-through;color:#888;font-size:13px}
 .off{background:#d00;color:#fff;font-size:12px;padding:1px 5px;margin-left:4px}
 .btn{background:#d00;color:#fff;border:0;padding:8px 14px;border-radius:4px;font-size:15px}
+.big{display:block;width:100%;padding:14px;font-size:17px;margin-top:12px;border-radius:6px}
+.grey{background:#555}
 .bar{position:fixed;bottom:0;left:0;right:0;background:#222;color:#fff;padding:14px;display:flex;justify-content:space-between}
 .sheet{display:none;position:fixed;inset:0;background:#fff;overflow:auto;padding:14px;z-index:9}
 .sheet input,.sheet textarea{width:100%;padding:10px;margin:6px 0;font-size:16px}
 .pg{padding:14px;background:#fff;margin:8px 2%}
-.pay{border:2px solid #ddd;border-radius:6px;padding:10px;margin:6px 0}
+.pay{border:2px solid #ddd;border-radius:8px;padding:14px;margin:8px 0;font-size:16px}
 .pay.on{border-color:#d00;background:#fff3f3}
 .upi{display:none;background:#f9f9f9;padding:10px;border-radius:6px;margin:6px 0}
-.steps{display:flex;justify-content:space-between;margin:16px 0;font-size:13px}
-.steps div{flex:1;text-align:center;padding:6px;background:#eee;margin:0 2px}
-.steps .on{background:#d00;color:#fff}
+.stp{display:flex;margin-bottom:14px;font-size:13px}
+.stp div{flex:1;text-align:center;padding:6px;background:#eee;margin:0 2px;border-radius:4px}
+.stp .on{background:#d00;color:#fff}
+.track{margin:20px 0}
+.tr{display:flex;align-items:center;margin:14px 0;opacity:.4}
+.tr.on{opacity:1}
+.dot{width:22px;height:22px;border-radius:50%;background:#bbb;margin-right:12px}
+.tr.on .dot{background:#2a9d3a}
+.card{background:#f6f6f6;border-radius:8px;padding:12px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -42,36 +50,57 @@ body{margin:0;font-family:Georgia,serif;background:#f4f4f4;color:#222;padding-bo
 <div class="pg"><b>Terms and Conditions</b><br>Daam badal sakte hain. Order ke baad dukaan aapko confirm karegi. Saaman stock par nirbhar hai.</div>
 <div class="bar" onclick="openCart()"><span id="cnt">0 item</span><span id="tot">Rs 0 - Cart dekhein</span></div>
 
-<div class="sheet" id="cart">
+<div class="sheet" id="s1">
+<div class="stp"><div class="on">1 Cart</div><div>2 Address</div><div>3 Payment</div></div>
 <h3>Aapka Cart</h3>
 <div id="cl"></div>
 <h4 id="ct"></h4>
-<input id="nm" placeholder="Aapka naam">
-<input id="ph" placeholder="Phone number" type="tel">
-<textarea id="ad" placeholder="Ghar ka address"></textarea>
-<button class="btn" style="background:#555" onclick="getLoc()">Meri location bhejein</button>
-<p id="locmsg" style="font-size:13px"></p>
-<h4>Payment ka tarika</h4>
-<div class="pay on" id="p1" onclick="setPay('COD')">Cash on Delivery (saaman aane par paise dein)</div>
-<div class="pay" id="p2" onclick="setPay('UPI')">UPI se abhi payment karein</div>
-<div class="upi" id="upibox">
-<p>Is UPI ID par payment karein:</p>
-<p><b id="upiid">Anamikatradersrb@ybl</b></p>
-<p id="upiamt"></p>
-<button class="btn" style="background:#555" onclick="copyUpi()">UPI ID copy karein</button>
-<p style="font-size:13px">Payment ke baad neeche "Maine pay kar diya" dabayein.</p>
-</div>
-<button class="btn" id="obtn" onclick="order()">Order karein</button>
-<button class="btn" style="background:#555" onclick="cart.style.display='none'">Wapas</button>
+<button class="btn big" onclick="go(2)">Aage badhein</button>
+<button class="btn big grey" onclick="go(0)">Aur saaman jodein</button>
 </div>
 
-<div class="sheet" id="done" style="text-align:center;padding-top:50px">
-<h2 style="color:#d00">Aapka order confirm ho gaya</h2>
+<div class="sheet" id="s2">
+<div class="stp"><div>1 Cart</div><div class="on">2 Address</div><div>3 Payment</div></div>
+<h3>Delivery ka pata</h3>
+<input id="nm" placeholder="Aapka naam">
+<input id="ph" placeholder="Phone number" type="tel">
+<textarea id="ad" placeholder="Ghar ka poora address"></textarea>
+<button class="btn big grey" onclick="getLoc()">Meri location use karein</button>
+<p id="locmsg" style="font-size:13px"></p>
+<button class="btn big" onclick="chkAddr()">Aage badhein</button>
+<button class="btn big grey" onclick="go(1)">Wapas</button>
+</div>
+
+<div class="sheet" id="s3">
+<div class="stp"><div>1 Cart</div><div>2 Address</div><div class="on">3 Payment</div></div>
+<h3>Payment ka tarika chunein</h3>
+<div class="pay on" id="p1" onclick="setPay('COD')"><b>Cash on Delivery</b><br><small>Saaman aane par paise dein</small></div>
+<div class="pay" id="p2" onclick="setPay('UPI')"><b>UPI se abhi pay karein</b><br><small>Phone se turant payment</small></div>
+<div class="upi" id="upibox">
+<p>Is UPI ID par payment karein:</p>
+<p><b>Anamikatradersrb@ybl</b></p>
+<p id="upiamt"></p>
+<button class="btn" onclick="copyUpi()">UPI ID copy karein</button>
+<p style="font-size:13px">Payment karke neeche button dabayein.</p>
+</div>
+<div class="card"><b id="sum"></b></div>
+<button class="btn big" id="obtn" onclick="order()">Order karein</button>
+<button class="btn big grey" onclick="go(2)">Wapas</button>
+</div>
+
+<div class="sheet" id="s4" style="text-align:center">
+<h2 style="color:#2a9d3a">Order confirm ho gaya</h2>
 <h3 id="oid"></h3>
 <p id="pmode"></p>
-<div class="steps"><div class="on">Order mila</div><div>Packing</div><div>Raaste mein</div><div>Pahunch gaya</div></div>
+<div class="track" style="text-align:left;max-width:320px;margin:auto">
+<div class="tr on"><div class="dot"></div>Order mil gaya</div>
+<div class="tr" id="t2"><div class="dot"></div>Saaman pack ho raha hai</div>
+<div class="tr" id="t3"><div class="dot"></div>Raaste mein</div>
+<div class="tr" id="t4"><div class="dot"></div>Pahunch gaya</div>
+</div>
+<div class="card" id="dlv" style="text-align:left"></div>
 <p>Dukaan aapse jaldi sampark karegi. Dhanyavaad!</p>
-<button class="btn" onclick="location.reload()">Naya order</button>
+<button class="btn big" onclick="location.reload()">Naya order</button>
 </div>
 
 <script>
@@ -126,7 +155,23 @@ function ch(k,d){C[k]=Math.max(0,(C[k]||0)+d);show()}
 function rows(){return Object.keys(C).filter(k=>C[k]).map(k=>{const[a,b]=k.split("_"),p=P[a],v=p[2][b];return{n:p[1]+" "+v[0],q:C[k],pr:v[1]}})}
 function total(){return rows().reduce((s,x)=>s+x.q*x.pr,0)}
 function bar(){const r=rows();cnt.textContent=r.reduce((s,x)=>s+x.q,0)+" item";tot.textContent="Rs "+total()+" - Cart dekhein"}
-function openCart(){const r=rows();cl.innerHTML=r.map(x=>`<p>${x.n} x ${x.q} = Rs ${x.q*x.pr}</p>`).join("");ct.textContent="Total: Rs "+total();upiamt.textContent="Amount: Rs "+total();cart.style.display="block"}
+function go(n){
+ ["s1","s2","s3","s4"].forEach((id,i)=>document.getElementById(id).style.display=(i+1==n)?"block":"none");
+ window.scrollTo(0,0);
+}
+function openCart(){
+ const r=rows();
+ if(!r.length){alert("Pehle kuch saaman jodein");return}
+ cl.innerHTML=r.map(x=>`<p>${x.n} x ${x.q} = Rs ${x.q*x.pr}</p>`).join("");
+ ct.textContent="Total: Rs "+total();
+ go(1);
+}
+function chkAddr(){
+ if(!nm.value||!ph.value||!ad.value){alert("Naam, phone aur address bharein");return}
+ upiamt.textContent="Amount: Rs "+total();
+ sum.textContent="Total: Rs "+total();
+ go(3);
+}
 function setPay(m){
  pay=m;
  p1.className="pay"+(m=="COD"?" on":"");
@@ -145,7 +190,6 @@ function getLoc(){
 }
 async function order(){
  const r=rows();
- if(!r.length||!nm.value||!ph.value||!ad.value){alert("Naam, phone, address aur saaman bharein");return}
  const id="AG"+Date.now().toString().slice(-6);
  const t=total();
  const mode=pay=="UPI"?"UPI (customer ne pay karne ka bola, apne phone par check karein)":"Cash on Delivery";
@@ -161,8 +205,10 @@ async function order(){
  }
  oid.textContent="Order number: "+id;
  pmode.textContent="Payment: "+(pay=="UPI"?"UPI, dukaan check karke confirm karegi":"Cash on Delivery")+" | Total Rs "+t;
- cart.style.display="none";done.style.display="block";
+ dlv.innerHTML="<b>Delivery ka pata</b><br>"+nm.value+", "+ph.value+"<br>"+ad.value+(loc?"<br><a href='"+loc+"'>Map par dekhein</a>":"");
+ go(4);
 }
+go(0);
 show();
 </script>
 </body>
