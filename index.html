@@ -41,7 +41,7 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 .stp{display:flex;gap:6px;padding:10px 12px;font-size:12px;font-weight:700}
 .stp div{flex:1;text-align:center;padding:7px;background:#e5e7eb;border-radius:8px}
 .stp .on{background:#f8cb46}
-.tr{display:flex;align-items:center;margin:16px 0;opacity:.35;font-size:16px;font-weight:600}
+.tr{display:flex;align-items:center;margin:14px 0;opacity:.35;font-size:16px;font-weight:600}
 .tr.on{opacity:1}
 .dot{width:24px;height:24px;border-radius:50%;background:#bbb;margin-right:14px;flex:none}
 .tr.on .dot{background:#2a9d3a}
@@ -63,6 +63,17 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 
 <div class="cartbar" id="cb" onclick="openCart()"><div id="cnt"></div><div>CART DEKHEIN &gt;</div></div>
 
+<div class="sheet" id="s0">
+<div class="sh">Login</div>
+<div class="box">
+<p style="margin:0 0 6px">Order ke liye apna naam aur phone number daalein.</p>
+<input id="lnm" placeholder="Aapka naam">
+<input id="lph" placeholder="Phone number" type="tel">
+</div>
+<button class="cta" onclick="doLogin()">AAGE BADHEIN</button>
+<button class="cta2" onclick="go(0)">Wapas</button>
+</div>
+
 <div class="sheet" id="s1">
 <div class="sh">Aapka Cart</div>
 <div class="stp"><div class="on">1 Cart</div><div>2 Address</div><div>3 Payment</div></div>
@@ -83,7 +94,6 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <input id="nm" placeholder="Aapka naam">
 <input id="ph" placeholder="Phone number" type="tel">
 <textarea id="ad" rows="3" placeholder="Ghar ka poora address"></textarea>
-<p id="locmsg" style="font-size:13px;margin:4px 0"></p>
 </div>
 <button class="cta" onclick="chkAddr()">AAGE BADHEIN</button>
 <button class="cta2" onclick="go(1)">Wapas</button>
@@ -111,14 +121,9 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <div class="sheet" id="s4">
 <div class="sh" style="background:#2a9d3a;color:#fff">Order confirm ho gaya</div>
 <div class="box" style="text-align:center"><h3 id="oid" style="margin:4px 0"></h3><p id="pmode" style="margin:4px 0"></p></div>
-<div class="box">
-<div class="tr on"><div class="dot"></div>Order mil gaya</div>
-<div class="tr"><div class="dot"></div>Saaman pack ho raha hai</div>
-<div class="tr"><div class="dot"></div>Raaste mein</div>
-<div class="tr"><div class="dot"></div>Pahunch gaya</div>
-</div>
 <div class="box" id="dlv"></div>
-<button class="cta" onclick="go(0)">AUR SAAMAN CHUNEIN</button>
+<button class="cta" onclick="openOrders()">ORDER TRACK KAREIN</button>
+<button class="cta2" onclick="go(0)">Aur saaman chunein</button>
 </div>
 
 <div class="sheet" id="s5">
@@ -127,11 +132,17 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <button class="cta2" onclick="go(0)">Wapas</button>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script>
 var UPI_ID="Anamikatradersrb@ybl";
 var SHOP_NAME="Anamika Grocery";
 var SHOP_LAT=23.2730780,SHOP_LNG=77.4351624;
 var ORDER_ENDPOINT="https://formspree.io/f/mpprklro";
+var DB_URL="https://anamika-grocery-default-rtdb.firebaseio.com";
+var db=null;
+try{firebase.initializeApp({databaseURL:DB_URL});db=firebase.database()}catch(e){db=null}
+var STAGES=["Order mil gaya","Saaman pack ho raha hai","Raaste mein","Pahunch gaya"];
 var P=[
 ["Atta/Daal","Tata namak",[["1kg",30]]],
 ["Atta/Daal","Aata",[["5kg",190],["25kg",840]]],
@@ -159,8 +170,9 @@ var P=[
 ["Snacks","Haldiram namkeen",[["5",5],["10",10]]],
 ["Snacks","Rakesh namkeen",[["pack",75]]]
 ];
-var cat="All",C={},pay="COD",loc="",dist=null,fee=30,paidApp="";
+var cat="All",C={},pay="COD",loc="",dist=null,fee=30,paidApp="",user=null,asked=false;
 var el=function(id){return document.getElementById(id)};
+try{user=JSON.parse(localStorage.getItem("ag_user")||"null")}catch(e){user=null}
 var cats=["All"];
 P.forEach(function(p){if(cats.indexOf(p[0])<0)cats.push(p[0])});
 el("nav").innerHTML=cats.map(function(c){return '<button onclick="setCat(\''+c+'\')">'+c+'</button>'}).join("");
@@ -183,7 +195,25 @@ function show(){
  el("list").innerHTML=h;
  bar();
 }
-function ch(k,d){C[k]=Math.max(0,(C[k]||0)+d);show()}
+function logEvent(t){
+ if(!db||!user)return;
+ try{db.ref("activity").push({name:user.name,phone:user.phone,event:t,time:Date.now()})}catch(e){}
+}
+function ch(k,d){
+ if(!user){go(-1);el("s0").style.display="block";return}
+ C[k]=Math.max(0,(C[k]||0)+d);
+ if(d>0){var a=k.split("_");logEvent("Cart mein joda: "+P[a[0]][1]+" "+P[a[0]][2][a[1]][0])}
+ show();
+}
+function doLogin(){
+ var n=el("lnm").value.trim(),p=el("lph").value.trim();
+ if(!n||p.length<10){alert("Sahi naam aur 10 anko ka phone number daalein");return}
+ user={name:n,phone:p};
+ try{localStorage.setItem("ag_user",JSON.stringify(user))}catch(e){}
+ el("nm").value=n;el("ph").value=p;
+ logEvent("Login kiya");
+ go(0);
+}
 function rows(){
  var out=[];
  Object.keys(C).forEach(function(k){
@@ -201,7 +231,7 @@ function bar(){
  el("cnt").textContent=n+" item | Rs "+sub();
 }
 function go(n){
- ["s1","s2","s3","s4","s5"].forEach(function(id,i){el(id).style.display=(i+1==n)?"block":"none"});
+ ["s0","s1","s2","s3","s4","s5"].forEach(function(id,i){el(id).style.display=(i==n)?"block":"none"});
  window.scrollTo(0,0);
 }
 function km(a,b,c,d){
@@ -244,6 +274,7 @@ function openCart(){
  el("c1").textContent="Rs "+sub();
  el("c2").textContent="Rs "+fee;
  el("ct").textContent="Rs "+total();
+ logEvent("Cart dekha, Rs "+sub());
  go(1);
 }
 function chkAddr(){
@@ -267,35 +298,50 @@ function payApp(a){
  if(a=="paytm")u="paytmmp://pay?"+q;
  window.location.href=u;
 }
-function myOrders(){try{return JSON.parse(localStorage.getItem("ag_orders")||"[]")}catch(e){return[]}}
+function myIds(){try{return JSON.parse(localStorage.getItem("ag_ids")||"[]")}catch(e){return[]}}
+var watching={};
 function openOrders(){
- var o=myOrders();
- el("ol").innerHTML=o.length?o.map(function(x){return '<div class="box"><b>'+x.id+'</b><br>'+x.items+'<br>Total Rs '+x.t+' | '+x.mode+'<br><b style="color:#2a9d3a">Status: Order mil gaya</b></div>'}).join(""):'<div class="box">Abhi tak koi order nahi hai.</div>';
+ var ids=myIds();
+ if(!ids.length){el("ol").innerHTML='<div class="box">Abhi tak koi order nahi hai.</div>';go(5);return}
+ if(!el("ol").innerHTML||el("ol").innerHTML.indexOf("Abhi tak")>=0)el("ol").innerHTML="";
+ ids.forEach(function(id){
+  if(!el("o_"+id)){var d=document.createElement("div");d.id="o_"+id;d.className="box";d.textContent="Load ho raha hai...";el("ol").appendChild(d)}
+  if(db&&!watching[id]){
+   watching[id]=true;
+   db.ref("orders/"+id).on("value",function(s){drawOrder(id,s.val())});
+  }
+ });
  go(5);
+}
+function drawOrder(id,o){
+ var d=el("o_"+id);if(!d||!o)return;
+ var st=o.status||0,h='<b>'+id+'</b><br>'+o.items+'<br>Total Rs '+o.total+' | '+o.payment+'<br><br>';
+ if(st==4){h+='<b style="color:#c00">Order cancel ho gaya</b>';}
+ else{STAGES.forEach(function(s,i){h+='<div class="tr'+(i<=st?' on':'')+'"><div class="dot"></div>'+s+'</div>'});}
+ d.innerHTML=h;
 }
 function order(){
  var r=rows();
  var id="AG"+String(Date.now()).slice(-6);
  var t=total();
  var mode=(pay=="UPI")?"UPI "+(paidApp||"")+" (customer ne pay karne ka bola, apne phone par check karein)":"Cash on Delivery";
- var items=r.map(function(x){return x.n+" x "+x.q}).join("\n");
- var msg="Naya order "+id+"\nNaam: "+el("nm").value+"\nPhone: "+el("ph").value+"\nAddress: "+el("ad").value+"\nLocation: "+loc+"\nDoori: "+dist.toFixed(2)+" km\n"+items+"\nSaaman: Rs "+sub()+"\nDelivery: Rs "+fee+"\nTotal: Rs "+t+"\nPayment: "+mode;
+ var items=r.map(function(x){return x.n+" x "+x.q}).join(", ");
+ var rec={id:id,name:el("nm").value,phone:el("ph").value,address:el("ad").value,location:loc,distance:dist.toFixed(2),items:items,subtotal:sub(),delivery:fee,total:t,payment:mode,status:0,time:Date.now()};
  var btn=el("obtn");
  btn.disabled=true;btn.textContent="Order ja raha hai...";
- fetch(ORDER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({order_id:id,name:el("nm").value,phone:el("ph").value,address:el("ad").value,location:loc,total:t,payment:mode,message:msg})})
- .then(function(res){
-  if(!res.ok)throw new Error("fail");
-  var o=myOrders();
-  o.unshift({id:id,items:r.map(function(x){return x.n+" x "+x.q}).join(", "),t:t,mode:(pay=="UPI"?"UPI":"Cash on Delivery")});
-  localStorage.setItem("ag_orders",JSON.stringify(o));
+ var save=db?db.ref("orders/"+id).set(rec):Promise.reject(new Error("nodb"));
+ save.then(function(){
+  try{fetch(ORDER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({order_id:id,name:rec.name,phone:rec.phone,address:rec.address,location:loc,total:t,payment:mode,message:items})})}catch(e){}
+  var ids=myIds();ids.unshift(id);
+  try{localStorage.setItem("ag_ids",JSON.stringify(ids))}catch(e){}
+  logEvent("Order kiya "+id+", Rs "+t);
   el("oid").textContent="Order number: "+id;
   el("pmode").textContent="Payment: "+((pay=="UPI")?"UPI, dukaan check karke confirm karegi":"Cash on Delivery")+" | Total Rs "+t;
-  el("dlv").innerHTML="<b>Delivery ka pata</b><br>"+el("nm").value+", "+el("ph").value+"<br>"+el("ad").value+"<br><a href='"+loc+"'>Map par dekhein</a>";
+  el("dlv").innerHTML="<b>Delivery ka pata</b><br>"+rec.name+", "+rec.phone+"<br>"+rec.address+"<br><a href='"+loc+"'>Map par dekhein</a>";
   C={};show();
   btn.disabled=false;btn.textContent="ORDER KAREIN";
   go(4);
- })
- .catch(function(){
+ }).catch(function(){
   btn.disabled=false;btn.textContent="ORDER KAREIN";
   alert("Order nahi ja paya. Internet check karke dobara koshish karein, ya dukaan ko call karein.");
  });
