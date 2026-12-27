@@ -14,21 +14,19 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 .eta{font-size:14px;font-weight:700;margin-top:2px}
 .eta small{font-weight:400;color:#444;display:block}
 #q{width:100%;margin-top:10px;padding:12px 14px;font-size:16px;border:0;border-radius:12px;background:#fff;color:#1c1c1c}
-.news{display:none;background:#c62828;color:#fff;padding:10px 14px;font-size:14px;font-weight:700}
+.news{display:none;background:#d00;color:#fff;padding:10px 14px;font-size:15px;font-weight:700}
 .news small{display:block;font-weight:400;opacity:.85;margin-top:2px}
-.news button{float:right;background:none;border:0;color:#fff;font-size:18px;font-weight:800}
 .cats{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--card)}
 .cats button{border:0;background:var(--bg);color:var(--text);padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;white-space:nowrap}
 .cats button.on{background:var(--main);color:#1c1c1c}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px}
 .card{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative}
+.new{position:absolute;top:8px;right:8px;background:#d00;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px}
 .nm{font-size:15px;font-weight:700}
 .sz{font-size:13px;color:var(--sub);margin:2px 0 8px}
 .pr{font-size:16px;font-weight:800}
 .old{text-decoration:line-through;color:#999;font-size:12px;margin-left:4px;font-weight:400}
 .off{display:inline-block;background:#2a9d3a;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;margin-top:4px}
-.newtag{position:absolute;top:8px;right:8px;background:#e53935;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px}
-.oos{color:#c62828;font-weight:800;margin-top:10px;font-size:14px}
 .add{width:100%;margin-top:10px;padding:10px;border:2px solid #2a9d3a;background:var(--card);color:#2a9d3a;font-size:15px;font-weight:800;border-radius:10px}
 .qty{display:flex;align-items:center;justify-content:space-between;margin-top:10px;background:#2a9d3a;color:#fff;border-radius:10px;font-weight:800;font-size:17px}
 .qty button{background:none;border:0;color:#fff;font-size:22px;padding:6px 16px;font-weight:800}
@@ -73,7 +71,7 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <div class="eta" id="eta">Location le rahe hain...<small>Delivery ka time aur charge aapki location se</small></div>
 <input id="q" placeholder="Saaman khojein..." oninput="show()">
 </div>
-<div class="news" id="news"><button onclick="closeNews()">&times;</button><span id="nt"></span><small id="nd"></small></div>
+<div class="news" id="news"></div>
 <div class="cats" id="nav"></div>
 <div class="grid" id="list"></div>
 <div class="info"><b>About Us</b><br>Anamika Grocery aapki apni kirana dukaan hai. Sahi daam, taaza saaman.</div>
@@ -109,4 +107,75 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <div class="row"><span>Delivery charge</span><span id="c2"></span></div>
 <div class="row"><b>Total</b><b id="ct"></b></div>
 </div>
-<button class="cta" onclick="toAddr()">AAGE BAD
+<button class="cta" onclick="toAddr()">AAGE BADHEIN</button>
+<button class="cta2" onclick="tabHome()">Aur saaman jodein</button>
+</div>
+
+<div class="sheet" id="s2">
+<div class="sh">Delivery ka pata</div>
+<div class="stp"><div>1 Cart</div><div class="on">2 Address</div><div>3 Payment</div></div>
+<div class="box">
+<input id="nm" placeholder="Aapka naam">
+<input id="ph" placeholder="Phone number" type="tel">
+<textarea id="ad" rows="3" placeholder="Ghar ka poora address"></textarea>
+</div>
+<button class="cta" onclick="chkAddr()">AAGE BADHEIN</button>
+<button class="cta2" onclick="go(1)">Wapas</button>
+</div>
+
+<div class="sheet" id="s3">
+<div class="sh">Payment</div>
+<div class="stp"><div>1 Cart</div><div>2 Address</div><div class="on">3 Payment</div></div>
+<div class="box">
+<div class="pay on" id="p1" onclick="setPay('COD')"><b>Cash on Delivery</b><br><small>Saaman aane par paise dein</small></div>
+<div class="pay" id="p2" onclick="setPay('UPI')"><b>UPI se abhi pay karein</b><br><small>Apna app chunein, amount apne aap bhar jayega</small></div>
+<div class="apps" id="apps">
+<button class="app" style="background:#5f259f" onclick="payApp('phonepe')">PhonePe</button>
+<button class="app" style="background:#1a73e8" onclick="payApp('gpay')">Google Pay</button>
+<button class="app" style="background:#00b9f1" onclick="payApp('paytm')">Paytm</button>
+<button class="app" style="background:#f58220" onclick="payApp('upi')">BHIM / Koi bhi UPI app</button>
+<p style="font-size:13px;margin:8px 0 0">App mein payment karke wapas aayein, phir neeche button dabayein.</p>
+</div>
+</div>
+<div class="box"><div class="row"><b>Kul rakam</b><b id="sum"></b></div></div>
+<button class="cta" id="obtn" onclick="order()">ORDER KAREIN</button>
+<button class="cta2" onclick="go(2)">Wapas</button>
+</div>
+
+<div class="sheet" id="s4">
+<div class="sh" style="background:#2a9d3a;color:#fff">Order confirm ho gaya</div>
+<div class="box" style="text-align:center"><h3 id="oid" style="margin:4px 0"></h3><p id="pmode" style="margin:4px 0"></p></div>
+<div class="box" id="dlv"></div>
+<button class="cta" onclick="openOrders()">ORDER TRACK KAREIN</button>
+<button class="cta2" onclick="tabHome()">Aur saaman chunein</button>
+</div>
+
+<div class="sheet" id="s5">
+<div class="sh">Mere orders</div>
+<div id="ol"></div>
+</div>
+
+<div class="sheet" id="s6">
+<div class="sh">Meri profile</div>
+<div class="box" style="text-align:center">
+<div class="avatar" id="av"></div>
+<input id="pic" type="file" accept="image/*" style="display:none" onchange="setPic(this)">
+<button class="cta2" style="width:100%;margin:6px 0" onclick="document.getElementById('pic').click()">Photo badlein</button>
+</div>
+<div class="box">
+<input id="pnm" placeholder="Naam">
+<input id="pph" placeholder="Phone number" type="tel">
+<input id="pem" placeholder="Email (Gmail)" type="email">
+<textarea id="pad" rows="3" placeholder="Ghar ka address"></textarea>
+</div>
+<button class="cta" onclick="saveProfile()">SAVE KAREIN</button>
+<div class="box">
+<div class="row"><span>Dark mode</span><div class="sw" id="swd" onclick="toggleDark()"><i></i></div></div>
+<div class="row"><span>Theme ka rang</span></div>
+<div class="colors" id="cols"></div>
+<div class="row" style="margin-top:12px"><span>Order ki jaankari (notification)</span><div class="sw" id="swn" onclick="toggleNotif()"><i></i></div></div>
+</div>
+<button class="cta2" onclick="logout()">Logout</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1...
