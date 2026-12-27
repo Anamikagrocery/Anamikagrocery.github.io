@@ -5,50 +5,66 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anamika Grocery</title>
 <style>
+:root{--main:#f8cb46;--bg:#f3f4f6;--card:#ffffff;--text:#1c1c1c;--sub:#777;--line:#ddd}
+body.dark{--bg:#121212;--card:#1e1e1e;--text:#f1f1f1;--sub:#aaa;--line:#333}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;color:#1c1c1c;padding-bottom:150px}
-.hdr{background:#f8cb46;padding:12px 14px 10px;position:sticky;top:0;z-index:5}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:150px}
+.hdr{background:var(--main);color:#1c1c1c;padding:12px 14px 10px;position:sticky;top:0;z-index:5}
 .hdr h1{margin:0;font-size:22px;font-weight:800}
 .eta{font-size:14px;font-weight:700;margin-top:2px}
 .eta small{font-weight:400;color:#444;display:block}
-#q{width:100%;margin-top:10px;padding:12px 14px;font-size:16px;border:0;border-radius:12px;background:#fff}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#fff}
-.cats button{border:0;background:#f3f4f6;padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;white-space:nowrap}
-.cats button.on{background:#f8cb46}
+#q{width:100%;margin-top:10px;padding:12px 14px;font-size:16px;border:0;border-radius:12px;background:#fff;color:#1c1c1c}
+.news{display:none;background:#c62828;color:#fff;padding:10px 14px;font-size:14px;font-weight:700}
+.news small{display:block;font-weight:400;opacity:.85;margin-top:2px}
+.news button{float:right;background:none;border:0;color:#fff;font-size:18px;font-weight:800}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--card)}
+.cats button{border:0;background:var(--bg);color:var(--text);padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;white-space:nowrap}
+.cats button.on{background:var(--main);color:#1c1c1c}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px}
-.card{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative}
 .nm{font-size:15px;font-weight:700}
-.sz{font-size:13px;color:#777;margin:2px 0 8px}
+.sz{font-size:13px;color:var(--sub);margin:2px 0 8px}
 .pr{font-size:16px;font-weight:800}
 .old{text-decoration:line-through;color:#999;font-size:12px;margin-left:4px;font-weight:400}
 .off{display:inline-block;background:#2a9d3a;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;margin-top:4px}
-.add{width:100%;margin-top:10px;padding:10px;border:2px solid #2a9d3a;background:#fff;color:#2a9d3a;font-size:15px;font-weight:800;border-radius:10px}
+.newtag{position:absolute;top:8px;right:8px;background:#e53935;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px}
+.oos{color:#c62828;font-weight:800;margin-top:10px;font-size:14px}
+.add{width:100%;margin-top:10px;padding:10px;border:2px solid #2a9d3a;background:var(--card);color:#2a9d3a;font-size:15px;font-weight:800;border-radius:10px}
 .qty{display:flex;align-items:center;justify-content:space-between;margin-top:10px;background:#2a9d3a;color:#fff;border-radius:10px;font-weight:800;font-size:17px}
 .qty button{background:none;border:0;color:#fff;font-size:22px;padding:6px 16px;font-weight:800}
-.info{background:#fff;margin:10px 12px;padding:14px;border-radius:14px;font-size:14px}
-.cartbar{position:fixed;left:10px;right:10px;bottom:68px;background:#f8cb46;border-radius:16px;padding:14px 18px;display:none;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
-.nav2{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:8;padding-bottom:env(safe-area-inset-bottom)}
-.nav2 button{flex:1;border:0;background:#fff;padding:10px 2px;font-size:12px;font-weight:700;color:#777}
+.info{background:var(--card);margin:10px 12px;padding:14px;border-radius:14px;font-size:14px}
+.cartbar{position:fixed;left:10px;right:10px;bottom:68px;background:var(--main);color:#1c1c1c;border-radius:16px;padding:14px 18px;display:none;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
+.nav2{position:fixed;left:0;right:0;bottom:0;background:var(--card);display:flex;border-top:1px solid var(--line);z-index:8;padding-bottom:env(safe-area-inset-bottom)}
+.nav2 button{flex:1;border:0;background:var(--card);padding:10px 2px;font-size:12px;font-weight:700;color:var(--sub)}
 .nav2 button b{display:block;font-size:20px}
-.nav2 button.on{color:#000;background:#fffbea;border-top:3px solid #f8cb46}
-.sheet{display:none;position:fixed;top:0;left:0;right:0;bottom:62px;background:#f3f4f6;overflow:auto;padding-bottom:40px;z-index:7}
-.sh{background:#f8cb46;padding:16px;font-size:20px;font-weight:800}
-.box{background:#fff;margin:10px 12px;padding:14px;border-radius:14px}
-.row{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}
-.sheet input,.sheet textarea{width:100%;padding:13px;margin:6px 0;font-size:16px;border:1px solid #ddd;border-radius:10px}
-.cta{display:block;width:calc(100% - 24px);margin:12px;padding:17px;background:#f8cb46;border:0;border-radius:14px;font-size:19px;font-weight:800}
-.cta2{display:block;width:calc(100% - 24px);margin:12px;padding:14px;background:#fff;border:2px solid #ddd;border-radius:14px;font-size:16px;font-weight:700}
-.pay{border:2px solid #ddd;border-radius:12px;padding:14px;margin:8px 0;background:#fff}
-.pay.on{border-color:#2a9d3a;background:#f0fbf2}
+.nav2 button.on{color:var(--text);border-top:3px solid var(--main)}
+.sheet{display:none;position:fixed;top:0;left:0;right:0;bottom:62px;background:var(--bg);overflow:auto;padding-bottom:40px;z-index:7}
+.sh{background:var(--main);color:#1c1c1c;padding:16px;font-size:20px;font-weight:800}
+.box{background:var(--card);margin:10px 12px;padding:14px;border-radius:14px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:15px}
+.sheet input,.sheet textarea{width:100%;padding:13px;margin:6px 0;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.cta{display:block;width:calc(100% - 24px);margin:12px;padding:17px;background:var(--main);color:#1c1c1c;border:0;border-radius:14px;font-size:19px;font-weight:800}
+.cta2{display:block;width:calc(100% - 24px);margin:12px;padding:14px;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:14px;font-size:16px;font-weight:700}
+.pay{border:2px solid var(--line);border-radius:12px;padding:14px;margin:8px 0;background:var(--card)}
+.pay.on{border-color:#2a9d3a}
 .apps{display:none;margin-top:8px}
 .app{display:block;width:100%;padding:14px;margin:8px 0;border:0;border-radius:12px;font-size:17px;font-weight:800;color:#fff}
 .stp{display:flex;gap:6px;padding:10px 12px;font-size:12px;font-weight:700}
-.stp div{flex:1;text-align:center;padding:7px;background:#e5e7eb;border-radius:8px}
-.stp .on{background:#f8cb46}
+.stp div{flex:1;text-align:center;padding:7px;background:var(--line);border-radius:8px}
+.stp .on{background:var(--main);color:#1c1c1c}
 .tr{display:flex;align-items:center;margin:14px 0;opacity:.35;font-size:16px;font-weight:600}
 .tr.on{opacity:1}
 .dot{width:24px;height:24px;border-radius:50%;background:#bbb;margin-right:14px;flex:none}
 .tr.on .dot{background:#2a9d3a}
+.avatar{width:96px;height:96px;border-radius:50%;background:var(--main);margin:6px auto;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:#1c1c1c;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.colors{display:flex;gap:10px;margin-top:8px}
+.colors div{width:38px;height:38px;border-radius:50%;border:3px solid transparent}
+.colors div.on{border-color:var(--text)}
+.sw{width:50px;height:28px;border-radius:14px;background:#bbb;position:relative}
+.sw.on{background:#2a9d3a}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff}
+.sw.on i{left:25px}
 </style>
 </head>
 <body>
@@ -57,6 +73,7 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <div class="eta" id="eta">Location le rahe hain...<small>Delivery ka time aur charge aapki location se</small></div>
 <input id="q" placeholder="Saaman khojein..." oninput="show()">
 </div>
+<div class="news" id="news"><button onclick="closeNews()">&times;</button><span id="nt"></span><small id="nd"></small></div>
 <div class="cats" id="nav"></div>
 <div class="grid" id="list"></div>
 <div class="info"><b>About Us</b><br>Anamika Grocery aapki apni kirana dukaan hai. Sahi daam, taaza saaman.</div>
@@ -92,328 +109,4 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <div class="row"><span>Delivery charge</span><span id="c2"></span></div>
 <div class="row"><b>Total</b><b id="ct"></b></div>
 </div>
-<button class="cta" onclick="toAddr()">AAGE BADHEIN</button>
-<button class="cta2" onclick="tabHome()">Aur saaman jodein</button>
-</div>
-
-<div class="sheet" id="s2">
-<div class="sh">Delivery ka pata</div>
-<div class="stp"><div>1 Cart</div><div class="on">2 Address</div><div>3 Payment</div></div>
-<div class="box">
-<input id="nm" placeholder="Aapka naam">
-<input id="ph" placeholder="Phone number" type="tel">
-<textarea id="ad" rows="3" placeholder="Ghar ka poora address"></textarea>
-</div>
-<button class="cta" onclick="chkAddr()">AAGE BADHEIN</button>
-<button class="cta2" onclick="go(1)">Wapas</button>
-</div>
-
-<div class="sheet" id="s3">
-<div class="sh">Payment</div>
-<div class="stp"><div>1 Cart</div><div>2 Address</div><div class="on">3 Payment</div></div>
-<div class="box">
-<div class="pay on" id="p1" onclick="setPay('COD')"><b>Cash on Delivery</b><br><small>Saaman aane par paise dein</small></div>
-<div class="pay" id="p2" onclick="setPay('UPI')"><b>UPI se abhi pay karein</b><br><small>Apna app chunein, amount apne aap bhar jayega</small></div>
-<div class="apps" id="apps">
-<button class="app" style="background:#5f259f" onclick="payApp('phonepe')">PhonePe</button>
-<button class="app" style="background:#1a73e8" onclick="payApp('gpay')">Google Pay</button>
-<button class="app" style="background:#00b9f1" onclick="payApp('paytm')">Paytm</button>
-<button class="app" style="background:#f58220" onclick="payApp('upi')">BHIM / Koi bhi UPI app</button>
-<p style="font-size:13px;margin:8px 0 0">App mein payment karke wapas aayein, phir neeche button dabayein.</p>
-</div>
-</div>
-<div class="box"><div class="row"><b>Kul rakam</b><b id="sum"></b></div></div>
-<button class="cta" id="obtn" onclick="order()">ORDER KAREIN</button>
-<button class="cta2" onclick="go(2)">Wapas</button>
-</div>
-
-<div class="sheet" id="s4">
-<div class="sh" style="background:#2a9d3a;color:#fff">Order confirm ho gaya</div>
-<div class="box" style="text-align:center"><h3 id="oid" style="margin:4px 0"></h3><p id="pmode" style="margin:4px 0"></p></div>
-<div class="box" id="dlv"></div>
-<button class="cta" onclick="openOrders()">ORDER TRACK KAREIN</button>
-<button class="cta2" onclick="tabHome()">Aur saaman chunein</button>
-</div>
-
-<div class="sheet" id="s5">
-<div class="sh">Mere orders</div>
-<div id="ol"></div>
-</div>
-
-<div class="sheet" id="s6">
-<div class="sh">Meri profile</div>
-<div class="box">
-<input id="pnm" placeholder="Naam">
-<input id="pph" placeholder="Phone number" type="tel">
-<input id="pem" placeholder="Email (Gmail)" type="email">
-<textarea id="pad" rows="3" placeholder="Ghar ka address"></textarea>
-</div>
-<button class="cta" onclick="saveProfile()">SAVE KAREIN</button>
-<button class="cta2" onclick="logout()">Logout</button>
-</div>
-
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script>
-var UPI_ID="Anamikatradersrb@ybl";
-var SHOP_NAME="Anamika Grocery";
-var SHOP_LAT=23.2730780,SHOP_LNG=77.4351624;
-var ORDER_ENDPOINT="https://formspree.io/f/mpprklro";
-var DB_URL="https://anamika-grocery-default-rtdb.firebaseio.com";
-var db=null;
-try{firebase.initializeApp({databaseURL:DB_URL});db=firebase.database()}catch(e){db=null}
-var STAGES=["Order mil gaya","Saaman pack ho raha hai","Raaste mein","Pahunch gaya"];
-var P=[
-["Atta/Daal","Tata namak",[["1kg",30]]],
-["Atta/Daal","Aata",[["5kg",190],["25kg",840]]],
-["Atta/Daal","Shakkar",[["1kg",65]]],
-["Atta/Daal","Besan",[["500g",65],["1kg",130]]],
-["Atta/Daal","Maida",[["500g",25],["1kg",50]]],
-["Atta/Daal","Daliya",[["500g",25],["1kg",50]]],
-["Atta/Daal","Sabudana",[["500g",80]]],
-["Atta/Daal","Toor daal",[["1kg",150]]],
-["Atta/Daal","Masoor daal",[["1kg",125]]],
-["Atta/Daal","Moong daal",[["1kg",120]]],
-["Atta/Daal","Moongfali",[["1kg",160]]],
-["Atta/Daal","Pasta",[["pack",60]]],
-["Dry Fruit","Kaju",[["1kg",1000]]],
-["Dry Fruit","Badam",[["1kg",1000]]],
-["Tel/Ghee","Sanchi ghee",[["200g",150],["500g",330]]],
-["Tel/Ghee","Sarson tel",[["500ml",120],["1L",220]]],
-["Tel/Ghee","Do phool tel",[["500ml",120],["1L",220]]],
-["Masale","Everest garam masala",[["60g",55]]],
-["Masale","Neeraj achaar",[["small",45],["big",90]]],
-["Chai","Tata Tea",[["10",10],["25",25],["60",60],["110",110]]],
-["Chai","Tata Tazza",[["10",10],["25",25],["60",60],["110",110]]],
-["Chai","Red Label",[["small",30],["big",125]]],
-["Snacks","Biscuit",[["5",5],["10",10]]],
-["Snacks","Haldiram namkeen",[["5",5],["10",10]]],
-["Snacks","Rakesh namkeen",[["pack",75]]]
-];
-var cat="All",C={},pay="COD",loc="",dist=null,fee=30,paidApp="",user=null,after=null;
-var el=function(id){return document.getElementById(id)};
-try{user=JSON.parse(localStorage.getItem("ag_user")||"null")}catch(e){user=null}
-var cats=["All"];
-P.forEach(function(p){if(cats.indexOf(p[0])<0)cats.push(p[0])});
-el("nav").innerHTML=cats.map(function(c){return '<button onclick="setCat(\''+c+'\')">'+c+'</button>'}).join("");
-function setCat(c){cat=c;show()}
-function show(){
- var s=el("q").value.toLowerCase();
- var bs=el("nav").getElementsByTagName("button");
- for(var b=0;b<bs.length;b++){bs[b].className=(bs[b].textContent==cat)?"on":""}
- var h="";
- P.forEach(function(p,i){
-  if((cat!="All"&&p[0]!=cat)||p[1].toLowerCase().indexOf(s)<0)return;
-  p[2].forEach(function(v,j){
-   var k=i+"_"+j,n=C[k]||0;
-   var pr='<span class="pr">Rs '+v[1]+'</span>';
-   if(v[1]>100)pr+='<span class="old">Rs '+Math.round(v[1]/0.8)+'</span><br><span class="off">20% OFF</span>';
-   var btn=n?'<div class="qty"><button onclick="ch(\''+k+'\',-1)">-</button>'+n+'<button onclick="ch(\''+k+'\',1)">+</button></div>':'<button class="add" onclick="ch(\''+k+'\',1)">ADD</button>';
-   h+='<div class="card"><div><div class="nm">'+p[1]+'</div><div class="sz">'+v[0]+'</div>'+pr+'</div>'+btn+'</div>';
-  });
- });
- el("list").innerHTML=h;
- bar();
-}
-function logEvent(t){
- if(!db||!user)return;
- try{db.ref("activity").push({name:user.name,phone:user.phone,event:t,time:Date.now()})}catch(e){}
-}
-function needLogin(next){
- if(user)return false;
- after=next;go(0);return true;
-}
-function ch(k,d){
- if(needLogin(function(){ch(k,d)}))return;
- C[k]=Math.max(0,(C[k]||0)+d);
- if(d>0){var a=k.split("_");logEvent("Cart mein joda: "+P[a[0]][1]+" "+P[a[0]][2][a[1]][0])}
- show();
-}
-function fillUser(){
- if(!user)return;
- el("nm").value=user.name||"";el("ph").value=user.phone||"";
- if(user.address)el("ad").value=user.address;
-}
-function doLogin(){
- var n=el("lnm").value.trim(),p=el("lph").value.trim();
- if(!n||p.length<10){alert("Sahi naam aur 10 anko ka phone number daalein");return}
- user={name:n,phone:p,email:"",address:""};
- try{localStorage.setItem("ag_user",JSON.stringify(user))}catch(e){}
- fillUser();
- logEvent("Login kiya");
- var f=after;after=null;
- tabHome();
- if(f)f();
-}
-function logout(){
- try{localStorage.removeItem("ag_user")}catch(e){}
- user=null;C={};show();tabHome();
-}
-function openProfile(){
- if(needLogin(openProfile))return;
- el("pnm").value=user.name||"";el("pph").value=user.phone||"";
- el("pem").value=user.email||"";el("pad").value=user.address||"";
- go(6);
-}
-function saveProfile(){
- var n=el("pnm").value.trim(),p=el("pph").value.trim();
- if(!n||p.length<10){alert("Sahi naam aur 10 anko ka phone number daalein");return}
- user={name:n,phone:p,email:el("pem").value.trim(),address:el("pad").value.trim()};
- try{localStorage.setItem("ag_user",JSON.stringify(user))}catch(e){}
- fillUser();
- logEvent("Profile badli");
- alert("Profile save ho gayi");
-}
-function rows(){
- var out=[];
- Object.keys(C).forEach(function(k){
-  if(!C[k])return;
-  var a=k.split("_"),p=P[a[0]],v=p[2][a[1]];
-  out.push({n:p[1]+" "+v[0],q:C[k],pr:v[1]});
- });
- return out;
-}
-function sub(){return rows().reduce(function(s,x){return s+x.q*x.pr},0)}
-function total(){return sub()+fee}
-function bar(){
- var n=rows().reduce(function(s,x){return s+x.q},0);
- el("cb").style.display=n?"flex":"none";
- el("cnt").textContent=n+" item | Rs "+sub();
-}
-function mark(n){
- ["n0","n1","n2","n3"].forEach(function(id,i){el(id).className=(i==n)?"on":""});
-}
-function go(n){
- ["s0","s1","s2","s3","s4","s5","s6"].forEach(function(id,i){el(id).style.display=(i==n)?"block":"none"});
- if(n==1||n==2||n==3)mark(1);
- else if(n==5)mark(2);
- else if(n==6||n==0)mark(3);
- else mark(0);
- window.scrollTo(0,0);
-}
-function tabHome(){
- ["s0","s1","s2","s3","s4","s5","s6"].forEach(function(id){el(id).style.display="none"});
- mark(0);window.scrollTo(0,0);
-}
-function km(a,b,c,d){
- var R=6371,t=Math.PI/180;
- var x=(c-a)*t,y=(d-b)*t;
- var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)*Math.sin(y/2);
- return 2*R*Math.asin(Math.sqrt(h));
-}
-function calcFee(d){
- if(d<=0.3)return 30;
- if(d<=1)return 60;
- if(d<=2)return 86;
- if(d<=3)return 120;
- return -1;
-}
-function calcMin(d){
- if(d<=0.3)return 10;
- if(d<=1)return 15;
- if(d<=2)return 20;
- return 30;
-}
-function getLoc(){
- var e=el("eta");
- if(!navigator.geolocation){e.innerHTML="Location nahi chal rahi<small>Delivery ke liye location chahiye</small>";return}
- navigator.geolocation.getCurrentPosition(function(p){
-  loc="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;
-  dist=km(SHOP_LAT,SHOP_LNG,p.coords.latitude,p.coords.longitude);
-  var f=calcFee(dist);
-  if(f<0){fee=0;e.innerHTML="Is jagah delivery nahi hai<small>Sirf 3 km tak delivery hoti hai ("+dist.toFixed(1)+" km door)</small>";}
-  else{fee=f;e.innerHTML=calcMin(dist)+" minute mein delivery<small>"+dist.toFixed(1)+" km door | Delivery charge Rs "+f+"</small>";}
-  bar();
- },function(){e.innerHTML="Location chalu karein<small>Bina location ke order nahi ho sakta. Safari settings mein location allow karein aur page dobara kholein.</small>"});
-}
-function openCart(){
- if(needLogin(openCart))return;
- var r=rows();
- if(!r.length){alert("Pehle kuch saaman jodein");return}
- if(dist===null){alert("Pehle location allow karein, uske bina delivery charge nahi ban sakta");getLoc();return}
- if(calcFee(dist)<0){alert("Maaf kijiye, aapki jagah 3 km se door hai, delivery nahi ho sakti");return}
- el("cl").innerHTML=r.map(function(x){return '<div class="row"><span>'+x.n+' x '+x.q+'</span><b>Rs '+(x.q*x.pr)+'</b></div>'}).join("");
- el("c1").textContent="Rs "+sub();
- el("c2").textContent="Rs "+fee;
- el("ct").textContent="Rs "+total();
- logEvent("Cart dekha, Rs "+sub());
- go(1);
-}
-function toAddr(){fillUser();go(2)}
-function chkAddr(){
- if(!el("nm").value||!el("ph").value||!el("ad").value){alert("Naam, phone aur address bharein");return}
- el("sum").textContent="Rs "+total();
- go(3);
-}
-function setPay(m){
- pay=m;paidApp="";
- el("p1").className="pay"+(m=="COD"?" on":"");
- el("p2").className="pay"+(m=="UPI"?" on":"");
- el("apps").style.display=(m=="UPI")?"block":"none";
- el("obtn").textContent=(m=="UPI")?"MAINE PAY KAR DIYA - ORDER KAREIN":"ORDER KAREIN";
-}
-function payApp(a){
- paidApp=a;
- var q="pa="+encodeURIComponent(UPI_ID)+"&pn="+encodeURIComponent(SHOP_NAME)+"&am="+total()+"&cu=INR&tn="+encodeURIComponent("Anamika Grocery order");
- var u="upi://pay?"+q;
- if(a=="phonepe")u="phonepe://pay?"+q;
- if(a=="gpay")u="tez://upi/pay?"+q;
- if(a=="paytm")u="paytmmp://pay?"+q;
- window.location.href=u;
-}
-function myIds(){try{return JSON.parse(localStorage.getItem("ag_ids")||"[]")}catch(e){return[]}}
-var watching={};
-function openOrders(){
- if(needLogin(openOrders))return;
- var ids=myIds();
- if(!ids.length){el("ol").innerHTML='<div class="box">Abhi tak koi order nahi hai.</div>';go(5);return}
- if(el("ol").innerHTML.indexOf("Abhi tak")>=0)el("ol").innerHTML="";
- ids.forEach(function(id){
-  if(!el("o_"+id)){var d=document.createElement("div");d.id="o_"+id;d.className="box";d.textContent="Load ho raha hai...";el("ol").appendChild(d)}
-  if(db&&!watching[id]){
-   watching[id]=true;
-   db.ref("orders/"+id).on("value",function(s){drawOrder(id,s.val())});
-  }
- });
- go(5);
-}
-function drawOrder(id,o){
- var d=el("o_"+id);if(!d||!o)return;
- var st=o.status||0,h='<b>'+id+'</b><br>'+o.items+'<br>Total Rs '+o.total+' | '+o.payment+'<br><br>';
- if(st==4){h+='<b style="color:#c00">Order cancel ho gaya</b>';}
- else{STAGES.forEach(function(s,i){h+='<div class="tr'+(i<=st?' on':'')+'"><div class="dot"></div>'+s+'</div>'});}
- d.innerHTML=h;
-}
-function order(){
- var r=rows();
- var id="AG"+String(Date.now()).slice(-6);
- var t=total();
- var mode=(pay=="UPI")?"UPI "+(paidApp||"")+" (customer ne pay karne ka bola, apne phone par check karein)":"Cash on Delivery";
- var items=r.map(function(x){return x.n+" x "+x.q}).join(", ");
- var rec={id:id,name:el("nm").value,phone:el("ph").value,email:(user&&user.email)||"",address:el("ad").value,location:loc,distance:dist.toFixed(2),items:items,subtotal:sub(),delivery:fee,total:t,payment:mode,status:0,time:Date.now()};
- var btn=el("obtn");
- btn.disabled=true;btn.textContent="Order ja raha hai...";
- var save=db?db.ref("orders/"+id).set(rec):Promise.reject(new Error("nodb"));
- save.then(function(){
-  try{fetch(ORDER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({order_id:id,name:rec.name,phone:rec.phone,address:rec.address,location:loc,total:t,payment:mode,message:items})})}catch(e){}
-  var ids=myIds();ids.unshift(id);
-  try{localStorage.setItem("ag_ids",JSON.stringify(ids))}catch(e){}
-  logEvent("Order kiya "+id+", Rs "+t);
-  el("oid").textContent="Order number: "+id;
-  el("pmode").textContent="Payment: "+((pay=="UPI")?"UPI, dukaan check karke confirm karegi":"Cash on Delivery")+" | Total Rs "+t;
-  el("dlv").innerHTML="<b>Delivery ka pata</b><br>"+rec.name+", "+rec.phone+"<br>"+rec.address+"<br><a href='"+loc+"'>Map par dekhein</a>";
-  C={};show();
-  btn.disabled=false;btn.textContent="ORDER KAREIN";
-  go(4);
- }).catch(function(){
-  btn.disabled=false;btn.textContent="ORDER KAREIN";
-  alert("Order nahi ja paya. Internet check karke dobara koshish karein, ya dukaan ko call karein.");
- });
-}
-fillUser();
-tabHome();
-show();
-getLoc();
-</script>
-</body>
-</html>
+<button class="cta" onclick="toAddr()">AAGE BAD
