@@ -6,7 +6,7 @@
 <title>Anamika Grocery</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;color:#1c1c1c;padding-bottom:100px}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;color:#1c1c1c;padding-bottom:150px}
 .hdr{background:#f8cb46;padding:12px 14px 10px;position:sticky;top:0;z-index:5}
 .hdr h1{margin:0;font-size:22px;font-weight:800}
 .eta{font-size:14px;font-weight:700;margin-top:2px}
@@ -26,8 +26,12 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 .qty{display:flex;align-items:center;justify-content:space-between;margin-top:10px;background:#2a9d3a;color:#fff;border-radius:10px;font-weight:800;font-size:17px}
 .qty button{background:none;border:0;color:#fff;font-size:22px;padding:6px 16px;font-weight:800}
 .info{background:#fff;margin:10px 12px;padding:14px;border-radius:14px;font-size:14px}
-.cartbar{position:fixed;left:10px;right:10px;bottom:10px;background:#f8cb46;border-radius:16px;padding:16px 18px;display:none;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
-.sheet{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#f3f4f6;overflow:auto;padding-bottom:100px;z-index:9}
+.cartbar{position:fixed;left:10px;right:10px;bottom:68px;background:#f8cb46;border-radius:16px;padding:14px 18px;display:none;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
+.nav2{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:8;padding-bottom:env(safe-area-inset-bottom)}
+.nav2 button{flex:1;border:0;background:#fff;padding:12px 4px;font-size:13px;font-weight:700;color:#777}
+.nav2 button b{display:block;font-size:20px}
+.nav2 button.on{color:#000;background:#fffbea;border-top:3px solid #f8cb46}
+.sheet{display:none;position:fixed;top:0;left:0;right:0;bottom:62px;background:#f3f4f6;overflow:auto;padding-bottom:40px;z-index:7}
 .sh{background:#f8cb46;padding:16px;font-size:20px;font-weight:800}
 .box{background:#fff;margin:10px 12px;padding:14px;border-radius:14px}
 .row{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}
@@ -45,12 +49,10 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 .tr.on{opacity:1}
 .dot{width:24px;height:24px;border-radius:50%;background:#bbb;margin-right:14px;flex:none}
 .tr.on .dot{background:#2a9d3a}
-.mybtn{background:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;float:right;margin-top:-34px}
 </style>
 </head>
 <body>
 <div class="hdr">
-<button class="mybtn" onclick="openOrders()">Mere orders</button>
 <h1>Anamika Grocery</h1>
 <div class="eta" id="eta">Location le rahe hain...<small>Delivery ka time aur charge aapki location se</small></div>
 <input id="q" placeholder="Saaman khojein..." oninput="show()">
@@ -63,15 +65,21 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 
 <div class="cartbar" id="cb" onclick="openCart()"><div id="cnt"></div><div>CART DEKHEIN &gt;</div></div>
 
+<div class="nav2">
+<button id="n0" class="on" onclick="tabHome()"><b>&#127968;</b>Home</button>
+<button id="n1" onclick="openCart()"><b>&#128722;</b>Cart</button>
+<button id="n2" onclick="openOrders()"><b>&#128230;</b>Orders</button>
+</div>
+
 <div class="sheet" id="s0">
 <div class="sh">Login</div>
 <div class="box">
-<p style="margin:0 0 6px">Order ke liye apna naam aur phone number daalein.</p>
+<p style="margin:0 0 6px">Saaman jodne ke liye apna naam aur phone number daalein.</p>
 <input id="lnm" placeholder="Aapka naam">
 <input id="lph" placeholder="Phone number" type="tel">
 </div>
-<button class="cta" onclick="doLogin()">AAGE BADHEIN</button>
-<button class="cta2" onclick="go(0)">Wapas</button>
+<button class="cta" onclick="doLogin()">LOGIN KAREIN</button>
+<button class="cta2" onclick="tabHome()">Wapas</button>
 </div>
 
 <div class="sheet" id="s1">
@@ -84,7 +92,7 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <div class="row"><b>Total</b><b id="ct"></b></div>
 </div>
 <button class="cta" onclick="go(2)">AAGE BADHEIN</button>
-<button class="cta2" onclick="go(0)">Aur saaman jodein</button>
+<button class="cta2" onclick="tabHome()">Aur saaman jodein</button>
 </div>
 
 <div class="sheet" id="s2">
@@ -123,13 +131,12 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <div class="box" style="text-align:center"><h3 id="oid" style="margin:4px 0"></h3><p id="pmode" style="margin:4px 0"></p></div>
 <div class="box" id="dlv"></div>
 <button class="cta" onclick="openOrders()">ORDER TRACK KAREIN</button>
-<button class="cta2" onclick="go(0)">Aur saaman chunein</button>
+<button class="cta2" onclick="tabHome()">Aur saaman chunein</button>
 </div>
 
 <div class="sheet" id="s5">
 <div class="sh">Mere orders</div>
 <div id="ol"></div>
-<button class="cta2" onclick="go(0)">Wapas</button>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -170,7 +177,7 @@ var P=[
 ["Snacks","Haldiram namkeen",[["5",5],["10",10]]],
 ["Snacks","Rakesh namkeen",[["pack",75]]]
 ];
-var cat="All",C={},pay="COD",loc="",dist=null,fee=30,paidApp="",user=null,asked=false;
+var cat="All",C={},pay="COD",loc="",dist=null,fee=30,paidApp="",user=null,pending=null;
 var el=function(id){return document.getElementById(id)};
 try{user=JSON.parse(localStorage.getItem("ag_user")||"null")}catch(e){user=null}
 var cats=["All"];
@@ -200,7 +207,7 @@ function logEvent(t){
  try{db.ref("activity").push({name:user.name,phone:user.phone,event:t,time:Date.now()})}catch(e){}
 }
 function ch(k,d){
- if(!user){go(-1);el("s0").style.display="block";return}
+ if(!user){pending={k:k,d:d};go(0);return}
  C[k]=Math.max(0,(C[k]||0)+d);
  if(d>0){var a=k.split("_");logEvent("Cart mein joda: "+P[a[0]][1]+" "+P[a[0]][2][a[1]][0])}
  show();
@@ -212,7 +219,8 @@ function doLogin(){
  try{localStorage.setItem("ag_user",JSON.stringify(user))}catch(e){}
  el("nm").value=n;el("ph").value=p;
  logEvent("Login kiya");
- go(0);
+ tabHome();
+ if(pending){var x=pending;pending=null;ch(x.k,x.d)}
 }
 function rows(){
  var out=[];
@@ -230,9 +238,19 @@ function bar(){
  el("cb").style.display=n?"flex":"none";
  el("cnt").textContent=n+" item | Rs "+sub();
 }
+function mark(n){
+ ["n0","n1","n2"].forEach(function(id,i){el(id).className=(i==n)?"on":""});
+}
 function go(n){
  ["s0","s1","s2","s3","s4","s5"].forEach(function(id,i){el(id).style.display=(i==n)?"block":"none"});
+ if(n==1||n==2||n==3)mark(1);
+ else if(n==5)mark(2);
+ else mark(0);
  window.scrollTo(0,0);
+}
+function tabHome(){
+ ["s0","s1","s2","s3","s4","s5"].forEach(function(id){el(id).style.display="none"});
+ mark(0);window.scrollTo(0,0);
 }
 function km(a,b,c,d){
  var R=6371,t=Math.PI/180;
@@ -267,6 +285,7 @@ function getLoc(){
 }
 function openCart(){
  var r=rows();
+ if(!user){go(0);return}
  if(!r.length){alert("Pehle kuch saaman jodein");return}
  if(dist===null){alert("Pehle location allow karein, uske bina delivery charge nahi ban sakta");getLoc();return}
  if(calcFee(dist)<0){alert("Maaf kijiye, aapki jagah 3 km se door hai, delivery nahi ho sakti");return}
@@ -303,7 +322,7 @@ var watching={};
 function openOrders(){
  var ids=myIds();
  if(!ids.length){el("ol").innerHTML='<div class="box">Abhi tak koi order nahi hai.</div>';go(5);return}
- if(!el("ol").innerHTML||el("ol").innerHTML.indexOf("Abhi tak")>=0)el("ol").innerHTML="";
+ if(el("ol").innerHTML.indexOf("Abhi tak")>=0)el("ol").innerHTML="";
  ids.forEach(function(id){
   if(!el("o_"+id)){var d=document.createElement("div");d.id="o_"+id;d.className="box";d.textContent="Load ho raha hai...";el("ol").appendChild(d)}
   if(db&&!watching[id]){
@@ -346,7 +365,7 @@ function order(){
   alert("Order nahi ja paya. Internet check karke dobara koshish karein, ya dukaan ko call karein.");
  });
 }
-go(0);
+tabHome();
 show();
 getLoc();
 </script>
