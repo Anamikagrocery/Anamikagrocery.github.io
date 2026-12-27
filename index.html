@@ -10,19 +10,27 @@ body.dark{--bg:#121212;--card:#1e1e1e;--text:#f1f1f1;--sub:#aaa;--line:#333}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:150px}
 .hdr{background:var(--main);color:#1c1c1c;padding:12px 14px 10px;position:sticky;top:0;z-index:5}
-.hdr h1{margin:0;font-size:22px;font-weight:800}
-.eta{font-size:14px;font-weight:700;margin-top:2px}
-.eta small{font-weight:400;color:#444;display:block}
-#q{width:100%;margin-top:10px;padding:12px 14px;font-size:16px;border:0;border-radius:12px;background:#fff;color:#1c1c1c}
-.news{display:none;background:#d00;color:#fff;padding:10px 14px;font-size:14px;font-weight:700}
-.news small{display:block;font-weight:400;opacity:.9;margin-top:2px}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--card)}
-.cats button{border:0;background:var(--bg);color:var(--text);padding:9px 16px;border-radius:20px;font-size:14px;font-weight:600;white-space:nowrap}
-.cats button.on{background:var(--main);color:#1c1c1c}
+.top{display:flex;justify-content:space-between;align-items:center}
+.eta{font-size:22px;font-weight:800}
+.addr{font-size:13px;font-weight:700;margin-top:2px}
+.addr small{font-weight:400;color:#444;display:block}
+.pbtn{width:40px;height:40px;border-radius:50%;background:#fff;border:0;font-size:20px}
+.srch{display:flex;gap:8px;margin-top:10px}
+#q{flex:1;padding:12px 14px;font-size:16px;border:0;border-radius:12px;background:#fff;color:#1c1c1c}
+.mic{width:46px;border:0;border-radius:12px;background:#fff;font-size:20px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 8px;background:var(--card)}
+.cat{flex:none;width:76px;text-align:center;font-size:12px;font-weight:700;border:0;background:none;color:var(--text);padding:4px 0;border-bottom:3px solid transparent}
+.cat i{display:flex;width:48px;height:48px;margin:0 auto 4px;border-radius:14px;background:var(--bg);align-items:center;justify-content:center;font-size:26px;font-style:normal}
+.cat.on{border-bottom-color:var(--main)}
+.cat.on i{background:var(--main)}
+.banner{margin:12px;border-radius:16px;padding:18px;background:linear-gradient(120deg,#f8cb46,#ffe58a);color:#1c1c1c}
+.banner h3{margin:0 0 4px;font-size:20px}
+.banner p{margin:0 0 10px;font-size:14px}
+.banner button{background:#1c1c1c;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:800}
+.sec{padding:6px 14px 0;font-size:17px;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px}
 .card{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative}
-.new{position:absolute;top:8px;right:8px;background:#d00;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px}
-.nm{font-size:15px;font-weight:700}
+.nm{font-size:15px;font-weight:700;padding-left:22px}
 .sz{font-size:13px;color:var(--sub);margin:2px 0 8px}
 .pr{font-size:16px;font-weight:800}
 .old{text-decoration:line-through;color:#999;font-size:12px;margin-left:4px;font-weight:400}
@@ -30,17 +38,18 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 .add{width:100%;margin-top:10px;padding:10px;border:2px solid #2a9d3a;background:var(--card);color:#2a9d3a;font-size:15px;font-weight:800;border-radius:10px}
 .qty{display:flex;align-items:center;justify-content:space-between;margin-top:10px;background:#2a9d3a;color:#fff;border-radius:10px;font-weight:800;font-size:17px}
 .qty button{background:none;border:0;color:#fff;font-size:22px;padding:6px 16px;font-weight:800}
+.wish{position:absolute;top:8px;left:8px;background:none;border:0;font-size:18px;padding:0}
 .info{background:var(--card);margin:10px 12px;padding:14px;border-radius:14px;font-size:14px}
 .cartbar{position:fixed;left:10px;right:10px;bottom:68px;background:var(--main);color:#1c1c1c;border-radius:16px;padding:14px 18px;display:none;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
 .nav2{position:fixed;left:0;right:0;bottom:0;background:var(--card);display:flex;border-top:1px solid var(--line);z-index:8;padding-bottom:env(safe-area-inset-bottom)}
-.nav2 button{flex:1;border:0;background:var(--card);padding:10px 2px;font-size:12px;font-weight:700;color:var(--sub)}
+.nav2 button{flex:1;border:0;background:var(--card);padding:10px 2px;font-size:11px;font-weight:700;color:var(--sub)}
 .nav2 button b{display:block;font-size:20px}
 .nav2 button.on{color:var(--text);border-top:3px solid var(--main)}
 .sheet{display:none;position:fixed;top:0;left:0;right:0;bottom:62px;background:var(--bg);overflow:auto;padding-bottom:40px;z-index:7}
 .sh{background:var(--main);color:#1c1c1c;padding:16px;font-size:20px;font-weight:800}
 .box{background:var(--card);margin:10px 12px;padding:14px;border-radius:14px}
-.row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:15px}
-.sheet input,.sheet textarea{width:100%;padding:13px;margin:6px 0;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:15px}
+.sheet input,.sheet textarea,.sheet select{width:100%;padding:13px;margin:6px 0;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
 .cta{display:block;width:calc(100% - 24px);margin:12px;padding:17px;background:var(--main);color:#1c1c1c;border:0;border-radius:14px;font-size:19px;font-weight:800}
 .cta2{display:block;width:calc(100% - 24px);margin:12px;padding:14px;background:var(--card);color:var(--text);border:2px solid var(--line);border-radius:14px;font-size:16px;font-weight:700}
 .pay{border:2px solid var(--line);border-radius:12px;padding:14px;margin:8px 0;background:var(--card)}
@@ -59,20 +68,37 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 .colors{display:flex;gap:10px;margin-top:8px}
 .colors div{width:38px;height:38px;border-radius:50%;border:3px solid transparent}
 .colors div.on{border-color:var(--text)}
-.sw{width:50px;height:28px;border-radius:14px;background:#bbb;position:relative}
+.sw{width:50px;height:28px;border-radius:14px;background:#bbb;position:relative;flex:none}
 .sw.on{background:#2a9d3a}
 .sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff}
 .sw.on i{left:25px}
+.tiles{display:flex;gap:10px;margin:10px 12px}
+.tiles button{flex:1;background:var(--card);color:var(--text);border:0;border-radius:14px;padding:14px 4px;font-size:13px;font-weight:700}
+.tiles button b{display:block;font-size:24px}
+.hrow{display:flex;gap:10px;overflow-x:auto;padding:0 12px 6px}
+.mini{flex:none;width:140px;background:var(--card);border-radius:12px;padding:10px;font-size:13px}
+.mini button{margin-top:6px;width:100%;border:2px solid #2a9d3a;background:var(--card);color:#2a9d3a;border-radius:8px;padding:6px;font-weight:800}
+.list2 .item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
 <div class="hdr">
-<h1>Anamika Grocery</h1>
-<div class="eta" id="eta">Location le rahe hain...<small>Delivery ka time aur charge aapki location se</small></div>
-<input id="q" placeholder="Saaman khojein..." oninput="show()">
+<div class="top">
+<div onclick="askAddr()">
+<div class="eta" id="eta">Location...</div>
+<div class="addr" id="addr">Location le rahe hain<small>Address dekhne ke liye dabayein</small></div>
 </div>
-<div class="news" id="news"></div>
+<button class="pbtn" onclick="openProfile()">&#128100;</button>
+</div>
+<div class="srch">
+<input id="q" placeholder="Saaman khojein..." oninput="show()">
+<button class="mic" onclick="voice()">&#127908;</button>
+</div>
+</div>
 <div class="cats" id="nav"></div>
+<div class="banner"><h3>Ghar baithe saaman mangaiye</h3><p>Anamika Grocery se taaza saaman, seedha aapke ghar.</p><button onclick="shopNow()">Shop now</button></div>
+<div id="againWrap" style="display:none"><div class="sec">Dobara order karein</div><div class="hrow" id="again"></div></div>
+<div class="sec" id="secTitle">Saaman</div>
 <div class="grid" id="list"></div>
 <div class="info"><b>About Us</b><br>Anamika Grocery aapki apni kirana dukaan hai. Sahi daam, taaza saaman.</div>
 <div class="info"><b>Contact Us</b><br>Kailash Nagar, Semra Kala, Panchmukhi Hanuman Mandir ke saamne<br>WhatsApp: 8319227541</div>
@@ -82,9 +108,10 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 
 <div class="nav2">
 <button id="n0" class="on" onclick="tabHome()"><b>&#127968;</b>Home</button>
-<button id="n1" onclick="openCart()"><b>&#128722;</b>Cart</button>
-<button id="n2" onclick="openOrders()"><b>&#128230;</b>Orders</button>
-<button id="n3" onclick="openProfile()"><b>&#128100;</b>Profile</button>
+<button id="n1" onclick="openAgain()"><b>&#128260;</b>Order Again</button>
+<button id="n2" onclick="openCats()"><b>&#9638;</b>Categories</button>
+<button id="n3" onclick="openCart()"><b>&#128722;</b>Cart</button>
+<button id="n4" onclick="openProfile()"><b>&#128100;</b>Profile</button>
 </div>
 
 <div class="sheet" id="s0">
@@ -162,6 +189,11 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <input id="pic" type="file" accept="image/*" style="display:none" onchange="setPic(this)">
 <button class="cta2" style="width:100%;margin:6px 0" onclick="document.getElementById('pic').click()">Photo badlein</button>
 </div>
+<div class="tiles">
+<button onclick="openOrders()"><b>&#128230;</b>Your orders</button>
+<button onclick="openWish()"><b>&#10084;&#65039;</b>Wishlist</button>
+<button onclick="support()"><b>&#128222;</b>Support</button>
+</div>
 <div class="box">
 <input id="pnm" placeholder="Naam">
 <input id="pph" placeholder="Phone number" type="tel">
@@ -170,7 +202,8 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 </div>
 <button class="cta" onclick="saveProfile()">SAVE KAREIN</button>
 <div class="box">
-<div class="row"><span>Dark mode</span><div class="sw" id="swd" onclick="toggleDark()"><i></i></div></div>
+<div class="row"><span>Appearance</span>
+<select id="mode" onchange="setMode(this.value)" style="width:auto;margin:0"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Auto</option></select></div>
 <div class="row"><span>Theme ka rang</span></div>
 <div class="colors" id="cols"></div>
 <div class="row" style="margin-top:12px"><span>Order ki jaankari (notification)</span><div class="sw" id="swn" onclick="toggleNotif()"><i></i></div></div>
@@ -178,19 +211,34 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 <button class="cta2" onclick="logout()">Logout</button>
 </div>
 
+<div class="sheet" id="s7">
+<div class="sh">Wishlist</div>
+<div class="box list2" id="wl"></div>
+</div>
+
+<div class="sheet" id="s8">
+<div class="sh">Categories</div>
+<div class="box" id="cg"></div>
+</div>
+
+<div class="sheet" id="s9">
+<div class="sh">Order Again</div>
+<div class="box list2" id="ag"></div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script>
 var UPI_ID="Anamikatradersrb@ybl";
 var SHOP_NAME="Anamika Grocery";
+var SHOP_PHONE="8319227541";
 var SHOP_LAT=23.2730780,SHOP_LNG=77.4351624;
 var ORDER_ENDPOINT="https://formspree.io/f/mpprklro";
 var DB_URL="https://anamika-grocery-default-rtdb.firebaseio.com";
-var NEW_DAYS=7;
 var db=null;
 try{firebase.initializeApp({databaseURL:DB_URL});db=firebase.database()}catch(e){db=null}
 var STAGES=["Order mil gaya","Saaman pack ho raha hai","Raaste mein","Pahunch gaya"];
-/* Naya saaman jodte waqt aakhri number mein aaj ki tareekh likhein, jaise "2026-12-28". 7 din tak "NAYA" nishan dikhega. */
+var ICONS={"All":"&#128722;","Atta/Daal":"&#127806;","Dry Fruit":"&#129340;","Tel/Ghee":"&#129371;","Masale":"&#127798;&#65039;","Chai":"&#9749;","Snacks":"&#127850;"};
 var P=[
 ["Atta/Daal","Tata namak",[["1kg",30]]],
 ["Atta/Daal","Aata",[["5kg",190],["25kg",840]]],
@@ -226,18 +274,21 @@ function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
 try{user=JSON.parse(load("ag_user")||"null")}catch(e){user=null}
 var cats=["All"];
 P.forEach(function(p){if(cats.indexOf(p[0])<0)cats.push(p[0])});
-el("nav").innerHTML=cats.map(function(c){return '<button onclick="setCat(\''+c+'\')">'+c+'</button>'}).join("");
-function setCat(c){cat=c;show()}
-function isNew(p){
- if(!p[3])return false;
- var d=new Date(p[3]).getTime();
- return !isNaN(d)&&(Date.now()-d)<NEW_DAYS*86400000;
+el("nav").innerHTML=cats.map(function(c){return '<button class="cat" onclick="setCat(\''+c+'\')"><i>'+(ICONS[c]||"&#128722;")+'</i>'+c+'</button>'}).join("");
+function setCat(c){cat=c;tabHome();show()}
+function shopNow(){setCat("All");window.scrollTo(0,500)}
+function wishList(){try{return JSON.parse(load("ag_wish")||"[]")}catch(e){return[]}}
+function toggleWish(i){
+ var w=wishList(),x=w.indexOf(i);
+ if(x<0)w.push(i);else w.splice(x,1);
+ store("ag_wish",JSON.stringify(w));show();
 }
 function show(){
  var s=el("q").value.toLowerCase();
  var bs=el("nav").getElementsByTagName("button");
- for(var b=0;b<bs.length;b++){bs[b].className=(bs[b].textContent==cat)?"on":""}
- var h="";
+ for(var b=0;b<bs.length;b++){bs[b].className="cat"+(bs[b].textContent==cat?" on":"")}
+ el("secTitle").textContent=(cat=="All"?"Saaman":cat);
+ var w=wishList(),h="";
  P.forEach(function(p,i){
   if((cat!="All"&&p[0]!=cat)||p[1].toLowerCase().indexOf(s)<0)return;
   p[2].forEach(function(v,j){
@@ -245,27 +296,14 @@ function show(){
    var pr='<span class="pr">Rs '+v[1]+'</span>';
    if(v[1]>100)pr+='<span class="old">Rs '+Math.round(v[1]/0.8)+'</span><br><span class="off">20% OFF</span>';
    var btn=n?'<div class="qty"><button onclick="ch(\''+k+'\',-1)">-</button>'+n+'<button onclick="ch(\''+k+'\',1)">+</button></div>':'<button class="add" onclick="ch(\''+k+'\',1)">ADD</button>';
-   h+='<div class="card">'+(isNew(p)?'<span class="new">NAYA</span>':'')+'<div><div class="nm">'+p[1]+'</div><div class="sz">'+v[0]+'</div>'+pr+'</div>'+btn+'</div>';
+   var heart=(w.indexOf(k)>=0)?"&#10084;&#65039;":"&#129293;";
+   h+='<div class="card"><button class="wish" onclick="toggleWish(\''+k+'\')">'+heart+'</button><div><div class="nm">'+p[1]+'</div><div class="sz">'+v[0]+'</div>'+pr+'</div>'+btn+'</div>';
   });
  });
- el("list").innerHTML=h;
+ el("list").innerHTML=h||'<div class="box">Kuch nahi mila</div>';
  bar();
+ drawAgainStrip();
 }
-function showNews(n){
- var box=el("news");
- if(!n||!n.text){box.style.display="none";return}
- box.style.display="block";
- box.innerHTML="";
- var t=document.createElement("div");t.textContent=n.text;box.appendChild(t);
- var s=document.createElement("small");
- s.textContent=n.time?new Date(n.time).toLocaleString("en-IN"):"";
- box.appendChild(s);
- if(load("ag_news")!==String(n.time)&&load("ag_notif")==="1"){
-  store("ag_news",String(n.time));
-  alert("Dukaan se khabar: "+n.text);
- }
-}
-if(db){try{db.ref("news").on("value",function(s){showNews(s.val())})}catch(e){}}
 function logEvent(t){
  if(!db||!user)return;
  try{db.ref("activity").push({name:user.name,phone:user.phone,event:t,time:Date.now()})}catch(e){}
@@ -323,20 +361,36 @@ function setPic(inp){
  r.readAsDataURL(f);
 }
 function applyTheme(){
- var d=load("ag_dark")==="1";
- document.body.className=d?"dark":"";
- el("swd").className="sw"+(d?" on":"");
+ var m=load("ag_mode")||"light";
+ var dark=(m=="dark")||(m=="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+ document.body.className=dark?"dark":"";
+ el("mode").value=m;
  var c=load("ag_color")||COLORS[0];
  document.documentElement.style.setProperty("--main",c);
  el("cols").innerHTML=COLORS.map(function(x){return '<div style="background:'+x+'" class="'+(x==c?'on':'')+'" onclick="setColor(\''+x+'\')"></div>'}).join("");
  el("swn").className="sw"+(load("ag_notif")==="1"?" on":"");
 }
-function toggleDark(){store("ag_dark",load("ag_dark")==="1"?"0":"1");applyTheme()}
+function setMode(v){store("ag_mode",v);applyTheme()}
 function setColor(c){store("ag_color",c);applyTheme()}
 function toggleNotif(){
- var on=load("ag_notif")==="1";
- store("ag_notif",on?"0":"1");
+ store("ag_notif",load("ag_notif")==="1"?"0":"1");
  applyTheme();
+}
+function support(){
+ alert("Madad ke liye dukaan ko call karein: "+SHOP_PHONE);
+ window.location.href="tel:"+SHOP_PHONE;
+}
+function voice(){
+ var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){alert("Is phone mein awaaz se search nahi chal rahi. Likh kar khojein.");return}
+ var r=new R();r.lang="hi-IN";
+ r.onresult=function(e){el("q").value=e.results[0][0].transcript;show()};
+ r.onerror=function(){alert("Awaaz samajh nahi aayi, dobara koshish karein")};
+ try{r.start()}catch(e){}
+}
+function askAddr(){
+ if(user&&user.address){alert("Aapka address:\n"+user.address+"\n\nBadalne ke liye Profile mein jayein.")}
+ else{alert("Address Profile mein daal sakte hain.");openProfile()}
 }
 function openProfile(){
  if(needLogin(openProfile))return;
@@ -351,6 +405,7 @@ function saveProfile(){
  user={name:n,phone:p,email:el("pem").value.trim(),address:el("pad").value.trim()};
  store("ag_user",JSON.stringify(user));
  fillUser();drawAvatar();
+ el("addr").innerHTML=(user.address?user.address.substring(0,30):"Address daalein")+"<small>Address dekhne ke liye dabayein</small>";
  logEvent("Profile badli");
  alert("Profile save ho gayi");
 }
@@ -371,19 +426,59 @@ function bar(){
  el("cnt").textContent=n+" item | Rs "+sub();
 }
 function mark(n){
- ["n0","n1","n2","n3"].forEach(function(id,i){el(id).className=(i==n)?"on":""});
+ ["n0","n1","n2","n3","n4"].forEach(function(id,i){el(id).className=(i==n)?"on":""});
 }
+var SHEETS=["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"];
 function go(n){
- ["s0","s1","s2","s3","s4","s5","s6"].forEach(function(id,i){el(id).style.display=(i==n)?"block":"none"});
- if(n==1||n==2||n==3)mark(1);
- else if(n==5)mark(2);
- else if(n==6||n==0)mark(3);
+ SHEETS.forEach(function(id,i){el(id).style.display=(i==n)?"block":"none"});
+ if(n==1||n==2||n==3)mark(3);
+ else if(n==6||n==0||n==5||n==7)mark(4);
+ else if(n==8)mark(2);
+ else if(n==9)mark(1);
  else mark(0);
  window.scrollTo(0,0);
 }
 function tabHome(){
- ["s0","s1","s2","s3","s4","s5","s6"].forEach(function(id){el(id).style.display="none"});
+ SHEETS.forEach(function(id){el(id).style.display="none"});
  mark(0);window.scrollTo(0,0);
+}
+function openCats(){
+ el("cg").innerHTML=cats.map(function(c){return '<div class="row" onclick="setCat(\''+c+'\')"><span style="font-size:18px">'+(ICONS[c]||"")+' '+c+'</span><span>&rsaquo;</span></div>'}).join("");
+ go(8);
+}
+function myIds(){try{return JSON.parse(load("ag_ids")||"[]")}catch(e){return[]}}
+function lastItems(){try{return JSON.parse(load("ag_last")||"[]")}catch(e){return[]}}
+function drawAgainStrip(){
+ var l=lastItems();
+ if(!l.length){el("againWrap").style.display="none";return}
+ el("againWrap").style.display="block";
+ el("again").innerHTML=l.slice(0,10).map(function(k){
+  var a=k.split("_"),p=P[a[0]];if(!p)return"";
+  return '<div class="mini"><b>'+p[1]+'</b><br>'+p[2][a[1]][0]+' | Rs '+p[2][a[1]][1]+'<button onclick="ch(\''+k+'\',1)">ADD</button></div>';
+ }).join("");
+}
+function openAgain(){
+ if(needLogin(openAgain))return;
+ var l=lastItems();
+ if(!l.length){el("ag").innerHTML="Abhi tak koi purana order nahi hai.";go(9);return}
+ el("ag").innerHTML=l.map(function(k){
+  var a=k.split("_"),p=P[a[0]];if(!p)return"";
+  return '<div class="item"><span>'+p[1]+' '+p[2][a[1]][0]+' | Rs '+p[2][a[1]][1]+'</span><button class="add" style="width:auto;margin:0;padding:8px 14px" onclick="ch(\''+k+'\',1)">ADD</button></div>';
+ }).join("")+'<button class="cta" style="width:100%;margin:12px 0 0" onclick="addAll()">SAB KUCH CART MEIN DALEIN</button>';
+ go(9);
+}
+function addAll(){
+ lastItems().forEach(function(k){C[k]=(C[k]||0)+1});
+ show();openCart();
+}
+function openWish(){
+ var w=wishList();
+ if(!w.length){el("wl").innerHTML="Wishlist abhi khaali hai. Saaman par dil ka nishaan dabayein.";go(7);return}
+ el("wl").innerHTML=w.map(function(k){
+  var a=k.split("_"),p=P[a[0]];if(!p)return"";
+  return '<div class="item"><span>'+p[1]+' '+p[2][a[1]][0]+' | Rs '+p[2][a[1]][1]+'</span><button class="add" style="width:auto;margin:0;padding:8px 14px" onclick="ch(\''+k+'\',1)">ADD</button></div>';
+ }).join("");
+ go(7);
 }
 function km(a,b,c,d){
  var R=6371,t=Math.PI/180;
@@ -405,16 +500,16 @@ function calcMin(d){
  return 30;
 }
 function getLoc(){
- var e=el("eta");
- if(!navigator.geolocation){e.innerHTML="Location nahi chal rahi<small>Delivery ke liye location chahiye</small>";return}
+ var e=el("eta"),a=el("addr");
+ if(!navigator.geolocation){e.textContent="Location nahi chal rahi";a.innerHTML="Delivery ke liye location chahiye";return}
  navigator.geolocation.getCurrentPosition(function(p){
   loc="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;
   dist=km(SHOP_LAT,SHOP_LNG,p.coords.latitude,p.coords.longitude);
   var f=calcFee(dist);
-  if(f<0){fee=0;e.innerHTML="Is jagah delivery nahi hai<small>Sirf 3 km tak delivery hoti hai ("+dist.toFixed(1)+" km door)</small>";}
-  else{fee=f;e.innerHTML=calcMin(dist)+" minute mein delivery<small>"+dist.toFixed(1)+" km door | Delivery charge Rs "+f+"</small>";}
+  if(f<0){fee=0;e.textContent="Delivery nahi hai";a.innerHTML="Sirf 3 km tak delivery hoti hai<small>"+dist.toFixed(1)+" km door</small>";}
+  else{fee=f;e.textContent=calcMin(dist)+" minute mein delivery";a.innerHTML=(user&&user.address?user.address.substring(0,30):"Aapki location")+"<small>"+dist.toFixed(1)+" km door | Delivery charge Rs "+f+"</small>";}
   bar();
- },function(){e.innerHTML="Location chalu karein<small>Bina location ke order nahi ho sakta. Safari settings mein location allow karein aur page dobara kholein.</small>"});
+ },function(){e.textContent="Location chalu karein";a.innerHTML="Bina location ke order nahi ho sakta<small>Safari settings mein location allow karein aur page dobara kholein</small>"});
 }
 function openCart(){
  if(needLogin(openCart))return;
@@ -451,7 +546,6 @@ function payApp(a){
  if(a=="paytm")u="paytmmp://pay?"+q;
  window.location.href=u;
 }
-function myIds(){try{return JSON.parse(load("ag_ids")||"[]")}catch(e){return[]}}
 var watching={},lastSt={};
 function openOrders(){
  if(needLogin(openOrders))return;
@@ -480,6 +574,7 @@ function drawOrder(id,o){
 }
 function order(){
  var r=rows();
+ var keys=Object.keys(C).filter(function(k){return C[k]});
  var id="AG"+String(Date.now()).slice(-6);
  var t=total();
  var mode=(pay=="UPI")?"UPI "+(paidApp||"")+" (customer ne pay karne ka bola, apne phone par check karein)":"Cash on Delivery";
@@ -492,6 +587,7 @@ function order(){
   try{fetch(ORDER_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({order_id:id,name:rec.name,phone:rec.phone,address:rec.address,location:loc,total:t,payment:mode,message:items})})}catch(e){}
   var ids=myIds();ids.unshift(id);
   store("ag_ids",JSON.stringify(ids));
+  store("ag_last",JSON.stringify(keys));
   logEvent("Order kiya "+id+", Rs "+t);
   el("oid").textContent="Order number: "+id;
   el("pmode").textContent="Payment: "+((pay=="UPI")?"UPI, dukaan check karke confirm karegi":"Cash on Delivery")+" | Total Rs "+t;
