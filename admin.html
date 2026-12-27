@@ -1,1 +1,104 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anamika Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;color:#1c1c1c;padding-bottom:40px}
+.hdr{background:#222;color:#fff;padding:14px;font-size:20px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.hdr button{background:#f8cb46;border:0;border-radius:8px;padding:8px 12px;font-weight:700}
+.tabs{display:flex;background:#fff}
+.tabs button{flex:1;padding:14px;border:0;background:#fff;font-size:15px;font-weight:700;border-bottom:3px solid transparent}
+.tabs button.on{border-bottom-color:#f8cb46;background:#fffbea}
+.box{background:#fff;margin:10px 12px;padding:14px;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:15px}
+.st{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.st button{border:2px solid #ddd;background:#fff;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700}
+.st button.on{background:#2a9d3a;border-color:#2a9d3a;color:#fff}
+.st button.x{border-color:#c00;color:#c00}
+.st button.x.on{background:#c00;color:#fff}
+.new{background:#fff3cd}
+input{width:100%;padding:14px;font-size:16px;border:1px solid #ddd;border-radius:10px;margin:8px 0}
+.cta{display:block;width:100%;padding:16px;background:#f8cb46;border:0;border-radius:12px;font-size:18px;font-weight:800}
+a{color:#1a73e8;font-weight:700}
+small{color:#666}
+</style>
+</head>
+<body>
+<div id="lg" style="padding:20px">
+<h2>Anamika Admin</h2>
+<input id="pw" type="password" placeholder="Password">
+<button class="cta" onclick="login()">LOGIN</button>
+</div>
 
+<div id="app" style="display:none">
+<div class="hdr"><span>Anamika Admin</span><button onclick="location.reload()">Refresh</button></div>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Orders</button><button id="t2" onclick="tab(2)">Customer activity</button></div>
+<div id="v1"></div>
+<div id="v2" style="display:none"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+var PASSWORD="anamika2026";
+var DB_URL="https://anamika-grocery-default-rtdb.firebaseio.com";
+var STAGES=["Order mil gaya","Pack ho raha hai","Raaste mein","Pahunch gaya"];
+var el=function(id){return document.getElementById(id)};
+var db=null,started=false,known=null;
+function login(){
+ if(el("pw").value!==PASSWORD){alert("Galat password");return}
+ try{sessionStorage.setItem("ag_admin","1")}catch(e){}
+ start();
+}
+function start(){
+ if(started)return;started=true;
+ el("lg").style.display="none";el("app").style.display="block";
+ firebase.initializeApp({databaseURL:DB_URL});
+ db=firebase.database();
+ db.ref("orders").on("value",function(s){drawOrders(s.val())});
+ db.ref("activity").limitToLast(100).on("value",function(s){drawAct(s.val())});
+}
+function tab(n){
+ el("v1").style.display=n==1?"block":"none";
+ el("v2").style.display=n==2?"block":"none";
+ el("t1").className=n==1?"on":"";
+ el("t2").className=n==2?"on":"";
+}
+function drawOrders(o){
+ if(!o){el("v1").innerHTML='<div class="box">Abhi tak koi order nahi aaya.</div>';return}
+ var list=Object.keys(o).map(function(k){return o[k]}).sort(function(a,b){return b.time-a.time});
+ var newCount=0;
+ if(known!==null){list.forEach(function(x){if(known.indexOf(x.id)<0)newCount++})}
+ if(newCount>0){try{alert("Naya order aaya hai!")}catch(e){}}
+ known=list.map(function(x){return x.id});
+ el("v1").innerHTML=list.map(function(x){
+  var st=x.status||0;
+  var btns=STAGES.map(function(s,i){return '<button class="'+(i==st?'on':'')+'" onclick="setSt(\''+x.id+'\','+i+')">'+s+'</button>'}).join("");
+  btns+='<button class="x'+(st==4?' on':'')+'" onclick="setSt(\''+x.id+'\',4)">Cancel</button>';
+  var t=new Date(x.time).toLocaleString("en-IN");
+  return '<div class="box'+(st==0?' new':'')+'"><div class="row"><b>'+x.id+'</b><small>'+t+'</small></div>'
+  +'<div class="row"><span>'+esc(x.name)+'</span><a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></div>'
+  +'<div>'+esc(x.address)+'</div>'
+  +(x.location?'<div><a href="'+esc(x.location)+'" target="_blank">Map par dekhein</a> <small>('+x.distance+' km)</small></div>':'')
+  +'<hr><div>'+esc(x.items)+'</div>'
+  +'<div class="row"><span>Saaman Rs '+x.subtotal+' + Delivery Rs '+x.delivery+'</span><b>Total Rs '+x.total+'</b></div>'
+  +'<div><small>'+esc(x.payment)+'</small></div>'
+  +'<div class="st">'+btns+'</div></div>';
+ }).join("");
+}
+function setSt(id,n){db.ref("orders/"+id+"/status").set(n)}
+function drawAct(a){
+ if(!a){el("v2").innerHTML='<div class="box">Abhi koi activity nahi.</div>';return}
+ var list=Object.keys(a).map(function(k){return a[k]}).sort(function(x,y){return y.time-x.time});
+ el("v2").innerHTML=list.map(function(x){
+  return '<div class="box"><div class="row"><b>'+esc(x.name)+'</b><a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></div><div>'+esc(x.event)+'</div><small>'+new Date(x.time).toLocaleString("en-IN")+'</small></div>';
+ }).join("");
+}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+try{if(sessionStorage.getItem("ag_admin")==="1")start()}catch(e){}
+</script>
+</body>
+</html>
