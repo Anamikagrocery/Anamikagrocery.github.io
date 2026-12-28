@@ -20,6 +20,7 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 .st button.x{border-color:#c00;color:#c00}
 .st button.x.on{background:#c00;color:#fff}
 .new{background:#fff3cd}
+.cx{background:#fff3f3;border:1px solid #c00;border-radius:10px;padding:10px;margin-top:10px}
 input{width:100%;padding:14px;font-size:16px;border:1px solid #ddd;border-radius:10px;margin:8px 0}
 .cta{display:block;width:100%;padding:16px;background:#f8cb46;border:0;border-radius:12px;font-size:18px;font-weight:800}
 a{color:#1a73e8;font-weight:700}
@@ -79,26 +80,8 @@ function drawOrders(o){
   var btns=STAGES.map(function(s,i){return '<button class="'+(i==st?'on':'')+'" onclick="setSt(\''+x.id+'\','+i+')">'+s+'</button>'}).join("");
   btns+='<button class="x'+(st==4?' on':'')+'" onclick="setSt(\''+x.id+'\',4)">Cancel</button>';
   var t=new Date(x.time).toLocaleString("en-IN");
-  return '<div class="box'+(st==0?' new':'')+'"><div class="row"><b>'+x.id+'</b><small>'+t+'</small></div>'
-  +'<div class="row"><span>'+esc(x.name)+'</span><a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></div>'
-  +'<div>'+esc(x.address)+'</div>'
-  +(x.location?'<div><a href="'+esc(x.location)+'" target="_blank">Map par dekhein</a> <small>('+x.distance+' km)</small></div>':'')
-  +'<hr><div>'+esc(x.items)+'</div>'
-  +'<div class="row"><span>Saaman Rs '+x.subtotal+' + Delivery Rs '+x.delivery+'</span><b>Total Rs '+x.total+'</b></div>'
-  +'<div><small>'+esc(x.payment)+'</small></div>'
-  +'<div class="st">'+btns+'</div></div>';
- }).join("");
-}
-function setSt(id,n){db.ref("orders/"+id+"/status").set(n)}
-function drawAct(a){
- if(!a){el("v2").innerHTML='<div class="box">Abhi koi activity nahi.</div>';return}
- var list=Object.keys(a).map(function(k){return a[k]}).sort(function(x,y){return y.time-x.time});
- el("v2").innerHTML=list.map(function(x){
-  return '<div class="box"><div class="row"><b>'+esc(x.name)+'</b><a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></div><div>'+esc(x.event)+'</div><small>'+new Date(x.time).toLocaleString("en-IN")+'</small></div>';
- }).join("");
-}
-function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-try{if(sessionStorage.getItem("ag_admin")==="1")start()}catch(e){}
-</script>
-</body>
-</html>
+  var cx="";
+  if(st==4){
+   cx='<div class="cx"><b>Order cancel hua</b><br>Wajah: '+esc(x.cancelReason||"Dukaan ne cancel kiya")+'<br>Customer ka number: <a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></div>';
+  }
+  return
