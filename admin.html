@@ -68,6 +68,7 @@ function tab(n){
  el("t1").className=n==1?"on":"";
  el("t2").className=n==2?"on":"";
 }
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function drawOrders(o){
  if(!o){el("v1").innerHTML='<div class="box">Abhi tak koi order nahi aaya.</div>';return}
  var list=Object.keys(o).map(function(k){return o[k]}).sort(function(a,b){return b.time-a.time});
@@ -84,4 +85,5 @@ function drawOrders(o){
   if(st==4){
    cx='<div class="cx"><b>Order cancel hua</b><br>Wajah: '+esc(x.cancelReason||"Dukaan ne cancel kiya")+'<br>Customer ka number: <a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></div>';
   }
-  return
+  return '<div class="box'+(st==0?' new':'')+'">'
+  +'<div class="row"><b>'+esc(x.id)+'</b><small>'+t+'</small></div>'
