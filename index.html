@@ -20,15 +20,17 @@ button:active,.pay:active,.box[onclick]:active{transform:scale(.95);opacity:.85}
 #q{width:100%;margin-top:10px;padding:12px 14px;font-size:16px;border:0;border-radius:12px;background:#fff;color:#1c1c1c}
 .cats{display:flex;gap:6px;overflow-x:auto;padding:10px 8px;background:var(--card)}
 .cat{flex:none;width:76px;text-align:center;font-size:12px;font-weight:700;border:0;background:none;color:var(--text);padding:4px 0;border-bottom:3px solid transparent}
-.cat i{display:flex;width:48px;height:48px;margin:0 auto 4px;border-radius:14px;background:var(--bg);align-items:center;justify-content:center;font-size:24px;font-style:normal}
+.cat i{display:flex;width:48px;height:48px;margin:0 auto 4px;border-radius:14px;background:var(--bg);align-items:center;justify-content:center;font-size:24px;font-style:normal;transition:transform .2s ease,background .2s ease}
 .cat.on{border-bottom-color:var(--main)}
-.cat.on i{background:var(--main)}
+.cat.on i{background:var(--main);transform:scale(1.12)}
 .banner{margin:12px;border-radius:16px;padding:18px;background:linear-gradient(120deg,#f8cb46,#ffe58a);color:#1c1c1c}
 .banner h3{margin:0 0 4px;font-size:20px}
 .banner p{margin:0 0 10px;font-size:14px}
 .banner button{background:#1c1c1c;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:800}
-.sec{padding:6px 14px 0;font-size:17px;font-weight:800}
+.sec{padding:10px 14px 0;font-size:20px;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px}
+@keyframes pop{0%{opacity:.2;transform:translateY(14px)}100%{opacity:1;transform:none}}
+.grid.anim .card{animation:pop .3s ease}
 .card{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .img{width:100%;height:110px;border-radius:10px;margin-bottom:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px}
 .img img{width:100%;height:100%;object-fit:contain}
@@ -95,8 +97,8 @@ body.dark .cancelbox{background:#2a1515}
 <input id="q" placeholder="Saaman khojein..." oninput="show()">
 </div>
 <div class="cats" id="nav"></div>
-<div class="banner"><h3>Ghar baithe saaman mangaiye</h3><p>Anamika Grocery se taaza saaman, seedha aapke ghar.</p><button onclick="setCat('All');window.scrollTo(0,500)">Shop now</button></div>
-<div class="sec">Saaman</div>
+<div class="banner"><h3>Ghar baithe saaman mangaiye</h3><p>Anamika Grocery se taaza saaman, seedha aapke ghar.</p><button onclick="setCat('All')">Shop now</button></div>
+<div class="sec" id="sect">Saaman</div>
 <div class="grid" id="list"></div>
 <div class="info"><b>About Us</b><br>Anamika Grocery aapki apni kirana dukaan hai. Sahi daam, taaza saaman.</div>
 <div class="info"><b>Contact Us</b><br>Kailash Nagar, Semra Kala, Panchmukhi Hanuman Mandir ke saamne<br>WhatsApp: 8319227541</div>
@@ -256,21 +258,26 @@ var P=[
 ["Beauty","Joy Lip Balm",[["5 g",20]],"joylip.jpg"],
 ["Beauty","Boro Plus Vasocare Jelly",[["1 pc",5]],"vaso.jpg"],
 ["Beauty","WhiteTone Face Powder",[["35 g",65]],"white.jpg"],
-["Beauty","Joy Honey & Almonds / Skin Fruits Cream",[["15 ml",10]],"joy2.jpg"],
+["Beauty","Joy Nourishing Skin Cream",[["Honey & Almonds 15 ml",10],["Skin Fruits 15 ml",10]],"joy2.jpg"],
 ["Beauty","Himalaya Neem Face Wash",[["50 ml",90],["100 ml",189]],"neem100.jpg"]
 ];
 var ICONS={"All":"&#128722;","Atta/Daal":"&#127806;","Dry Fruit":"&#129340;","Tel/Ghee":"&#129380;","Masale":"&#127798;","Chai":"&#9749;","Snacks":"&#127850;","Beauty":"&#128132;"};
 var COLORS=["#f8cb46","#e53935","#2a9d3a","#1a73e8","#8e24aa"];
-var cat="All",C={},SEL={},pay="COD",loc="",dist=null,fee=30,paidApp="",user=null,after=null;
+var cat="All",C={},SEL={},pay="COD",loc="",dist=null,fee=30,paidApp="",user=null,after=null,animNext=false;
 var el=function(id){return document.getElementById(id)};
 function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
 try{user=JSON.parse(load("ag_user")||"null")}catch(e){user=null}
 var cats=["All"];
 P.forEach(function(p){if(cats.indexOf(p[0])<0)cats.push(p[0])});
-el("nav").innerHTML=cats.map(function(c){return '<button class="cat" onclick="setCat(\''+c+'\')"><i>'+(ICONS[c]||"&#128230;")+'</i>'+c+'</button>'}).join("");
+el("nav").innerHTML=cats.map(function(c){return '<button class="cat" data-c="'+c+'" onclick="setCat(\''+c+'\')"><i>'+(ICONS[c]||"&#128230;")+'</i>'+c+'</button>'}).join("");
 el("catlist").innerHTML=cats.map(function(c){return '<div class="box" onclick="setCat(\''+c+'\');tabHome()" style="font-size:17px;font-weight:700">'+(ICONS[c]||"")+' '+c+'</div>'}).join("");
-function setCat(c){cat=c;show()}
+function setCat(c){
+ cat=c;animNext=true;show();
+ el("sect").textContent=(c=="All")?"Saaman":c;
+ var y=el("sect").getBoundingClientRect().top+window.pageYOffset-130;
+ window.scrollTo({top:y,behavior:"smooth"});
+}
 function selSize(i,j){SEL[i]=j;show()}
 function imgBox(p){
  if(!p[3])return "";
@@ -279,7 +286,7 @@ function imgBox(p){
 function show(){
  var s=el("q").value.toLowerCase();
  var bs=el("nav").getElementsByTagName("button");
- for(var b=0;b<bs.length;b++){bs[b].className="cat"+((bs[b].textContent==cat)?" on":"")}
+ for(var b=0;b<bs.length;b++){bs[b].className="cat"+((bs[b].getAttribute("data-c")==cat)?" on":"")}
  var h="";
  P.forEach(function(p,i){
   if((cat!="All"&&p[0]!=cat)||p[1].toLowerCase().indexOf(s)<0)return;
@@ -299,7 +306,10 @@ function show(){
    h+='<div class="card"><div>'+imgBox(p)+'<div class="nm">'+p[1]+'</div><div class="sz">'+v1[0]+'</div>'+pr1+'</div>'+btn1+'</div>';
   }
  });
- el("list").innerHTML=h;
+ var g=el("list");
+ g.className="grid"+(animNext?" anim":"");
+ animNext=false;
+ g.innerHTML=h;
  bar();
 }
 function logEvent(t){
