@@ -2,200 +2,130 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anamika Grocery - Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anamika Admin</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f4f4;color:#222}
-.top{background:#f8cb46;padding:14px;font-weight:bold;font-size:18px;display:flex;justify-content:space-between;align-items:center}
-.top button{background:#222;color:#fff;border:0;padding:8px 12px;border-radius:8px}
-.tabs{display:flex;background:#fff;border-bottom:1px solid #ddd}
-.tabs div{flex:1;text-align:center;padding:12px;font-weight:bold}
-.tabs div.on{border-bottom:3px solid #f8cb46;background:#fffbe8}
-#login{max-width:340px;margin:60px auto;background:#fff;padding:22px;border-radius:12px;text-align:center}
-#login input{width:100%;padding:12px;font-size:16px;margin:12px 0;border:1px solid #ccc;border-radius:8px}
-#login button{width:100%;padding:12px;font-size:16px;background:#f8cb46;border:0;border-radius:8px;font-weight:bold}
-#err{color:red;min-height:20px;font-size:14px}
-#app{display:none}
-.box{background:#fff;margin:10px;padding:12px;border-radius:12px;box-shadow:0 1px 3px #0002}
-.row{display:flex;justify-content:space-between;gap:8px}
-.badge{display:inline-block;padding:3px 8px;border-radius:10px;font-size:12px;color:#fff;background:#888}
-.s0{background:#e67e22}.s1{background:#2980b9}.s2{background:#8e44ad}.s3{background:#27ae60}.s4{background:#c0392b}
-.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.btns button{padding:8px 10px;border:1px solid #333;background:#fff;border-radius:8px;font-size:13px}
-.cancel{background:#fdecea;border:1px solid #c0392b;color:#c0392b;padding:8px;border-radius:8px;margin-top:8px;font-size:14px}
-a{color:#1a73e8}
-small{color:#666}
+body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:10px}
+.box{background:#fff;border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 1px 4px #0003}
+button{padding:10px 12px;border:0;border-radius:8px;background:#f8cb46;font-weight:bold;margin:3px}
+input{padding:10px;width:80%;font-size:16px}
+.tabs button{background:#ddd}
+.red{background:#ffe1e1;padding:8px;border-radius:8px;margin-top:6px}
+h2{margin:4px 0}
 </style>
 </head>
 <body>
-
-<div id="login">
-  <h2>Admin Login</h2>
-  <input id="pw" type="password" placeholder="Password">
-  <div id="err"></div>
-  <button id="loginBtn">Login</button>
+<div id="login" class="box">
+<h2>Admin Login</h2>
+<input id="pw" type="password" placeholder="Password">
+<button onclick="doLogin()">Login</button>
 </div>
 
-<div id="app">
-  <div class="top"><span>Anamika Admin</span><button id="outBtn">Logout</button></div>
-  <div class="tabs">
-    <div id="t1" class="on">Orders</div>
-    <div id="t2">Activity</div>
-  </div>
-  <div id="orders"></div>
-  <div id="act" style="display:none"></div>
+<div id="app" style="display:none">
+<div class="tabs">
+<button onclick="tab('o')">Orders</button>
+<button onclick="tab('a')">Activity</button>
+</div>
+<div id="orders"></div>
+<div id="act" style="display:none"></div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script>
-var PASSWORD = "anamika2026";
-var SHOP_LAT = 23.2730780, SHOP_LNG = 77.4351624;
-var started = false;
-var db = null;
-var ORD = {};
-var firstLoad = true;
-
-function $(id){ return document.getElementById(id); }
+var PASSWORD="anamika2026";
+firebase.initializeApp({databaseURL:"https://anamika-grocery-default-rtdb.firebaseio.com"});
+var db=firebase.database();
+var started=false,firstLoad=true,lastCount=0;
 
 function esc(s){
-  s = (s === undefined || s === null) ? "" : String(s);
-  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+return String(s===undefined||s===null?"":s).replace(/[&<>"]/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});
 }
 
 function doLogin(){
-  var v = $("pw").value;
-  if(v === PASSWORD){
-    try{ localStorage.setItem("adm","1"); }catch(e){}
-    showApp();
-  } else {
-    $("err").innerText = "Password galat hai";
-  }
+if(document.getElementById("pw").value===PASSWORD){
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+start();
+}else{alert("Galat password");}
 }
 
-function showApp(){
-  $("login").style.display = "none";
-  $("app").style.display = "block";
-  start();
+function tab(t){
+document.getElementById("orders").style.display=t==="o"?"block":"none";
+document.getElementById("act").style.display=t==="a"?"block":"none";
 }
 
-function logout(){
-  try{ localStorage.removeItem("adm"); }catch(e){}
-  location.reload();
+function itemsText(o){
+var it=o.items||o.cart||o.products;
+if(!it)return "(items nahi mile)";
+var arr=Array.isArray(it)?it:Object.keys(it).map(function(k){return it[k];});
+return arr.filter(Boolean).map(function(i){
+if(typeof i==="string")return esc(i);
+var n=i.name||i.n||i.item||"";
+var s=i.size||i.s||"";
+var q=i.qty||i.q||i.count||1;
+var p=i.price||i.p||"";
+return esc(n)+" "+esc(s)+" x"+esc(q)+(p!==""?" = Rs "+esc(p*q):"");
+}).join("<br>");
 }
 
-function tab(n){
-  $("orders").style.display = n === 1 ? "block" : "none";
-  $("act").style.display = n === 2 ? "block" : "none";
-  $("t1").className = n === 1 ? "on" : "";
-  $("t2").className = n === 2 ? "on" : "";
+function drawOrders(data){
+var ids=Object.keys(data||{}).reverse();
+if(!firstLoad&&ids.length>lastCount){alert("Naya order aaya!");}
+lastCount=ids.length;firstLoad=false;
+var h="";
+if(!ids.length)h="<div class='box'>Abhi koi order nahi</div>";
+ids.forEach(function(id){
+var o=data[id]||{};
+var st=Number(o.status||0);
+var names=["Order mil gaya","Pack ho raha hai","Raaste mein","Pahunch gaya","Cancelled"];
+var total=o.total||o.grand||o.amount||o.totalAmount||"";
+h+="<div class='box'>";
+h+="<b>"+esc(o.name||o.customer||"")+"</b> ";
+h+="<a href='tel:"+esc(o.phone)+"'>"+esc(o.phone)+"</a><br>";
+h+=esc(o.address||o.addr||"")+"<br>";
+if(o.lat&&o.lng){
+h+="<a target='_blank' href='https://maps.google.com/?q="+esc(o.lat)+","+esc(o.lng)+"'>Map</a> ";
+}
+if(o.distance)h+=esc(o.distance)+" km<br>";
+h+="<hr>"+itemsText(o)+"<hr>";
+if(o.delivery!==undefined)h+="Delivery: Rs "+esc(o.delivery)+"<br>";
+h+="<b>Total: Rs "+esc(total)+"</b><br>";
+h+="Payment: "+esc(o.payment||o.pay||o.mode||"")+"<br>";
+h+="Status: <b>"+names[st]+"</b><br>";
+if(st===4){
+h+="<div class='red'>Cancel reason: "+esc(o.cancelReason||"")+"<br>Phone: "+esc(o.phone)+"</div>";
+}else{
+for(var i=0;i<4;i++){
+h+="<button onclick=\"setSt('"+id+"',"+i+")\">"+names[i]+"</button>";
+}
+h+="<button style='background:#f99' onclick=\"setSt('"+id+"',4)\">Cancel</button>";
+}
+h+="</div>";
+});
+document.getElementById("orders").innerHTML=h;
+}
+
+function drawAct(data){
+var ids=Object.keys(data||{}).reverse().slice(0,50);
+var h="";
+ids.forEach(function(id){
+var a=data[id]||{};
+h+="<div class='box'>"+esc(a.name||"")+" "+esc(a.phone||"")+"<br>"+esc(a.text||a.action||JSON.stringify(a))+"</div>";
+});
+document.getElementById("act").innerHTML=h||"<div class='box'>Kuch nahi</div>";
+}
+
+function setSt(id,s){
+db.ref("orders/"+id+"/status").set(s);
 }
 
 function start(){
-  if(started) return;
-  started = true;
-  try{
-    firebase.initializeApp({databaseURL:"https://anamika-grocery-default-rtdb.firebaseio.com"});
-    db = firebase.database();
-  }catch(e){
-    $("orders").innerHTML = "<div class='box'>Firebase load nahi hua. Internet check karo.</div>";
-    return;
-  }
-  db.ref("orders").on("value", function(s){
-    var d = s.val() || {};
-    var oldCount = Object.keys(ORD).length;
-    ORD = d;
-    var newCount = Object.keys(ORD).length;
-    drawOrders();
-    if(!firstLoad && newCount > oldCount){
-      try{ alert("Naya order aaya!"); }catch(e){}
-    }
-    firstLoad = false;
-  });
-  db.ref("activity").limitToLast(50).on("value", function(s){
-    drawAct(s.val() || {});
-  });
+if(started)return;started=true;
+db.ref("orders").on("value",function(s){drawOrders(s.val());});
+db.ref("activity").limitToLast(50).on("value",function(s){drawAct(s.val());});
 }
-
-function dist(lat1,lng1,lat2,lng2){
-  var R = 6371, p = Math.PI/180;
-  var a = Math.sin((lat2-lat1)*p/2), b = Math.sin((lng2-lng1)*p/2);
-  var x = a*a + Math.cos(lat1*p)*Math.cos(lat2*p)*b*b;
-  return 2*R*Math.asin(Math.sqrt(x));
-}
-
-function drawOrders(){
-  var ids = Object.keys(ORD).sort(function(a,b){
-    return (ORD[b].time || 0) - (ORD[a].time || 0);
-  });
-  if(!ids.length){
-    $("orders").innerHTML = "<div class='box'>Abhi koi order nahi hai.</div>";
-    return;
-  }
-  var names = ["Naya","Pack ho raha","Raaste mein","Pahunch gaya","Cancel"];
-  var h = "";
-  for(var i=0;i<ids.length;i++){
-    var id = ids[i], o = ORD[id];
-    var st = o.status || 0;
-    var items = "";
-    var arr = o.items || [];
-    for(var j=0;j<arr.length;j++){
-      var it = arr[j];
-      items += esc(it.name) + " (" + esc(it.size) + ") x " + esc(it.qty) + "<br>";
-    }
-    var map = "", dd = "";
-    if(o.lat && o.lng){
-      map = "<a target='_blank' href='https://maps.google.com/?q=" + o.lat + "," + o.lng + "'>Map kholo</a>";
-      dd = (dist(SHOP_LAT,SHOP_LNG,o.lat,o.lng)).toFixed(2) + " km";
-    }
-    h += "<div class='box'>";
-    h += "<div class='row'><b>" + esc(o.name) + "</b><span class='badge s" + st + "'>" + names[st] + "</span></div>";
-    h += "<div><a href='tel:" + esc(o.phone) + "'>" + esc(o.phone) + "</a></div>";
-    h += "<div><small>" + esc(o.address) + "</small></div>";
-    h += "<div>" + map + " " + dd + "</div>";
-    h += "<hr>" + items;
-    h += "<div><b>Total: Rs " + esc(o.total) + "</b> (" + esc(o.pay) + ")</div>";
-    if(st === 4){
-      h += "<div class='cancel'><b>Customer ne cancel kiya</b><br>Wajah: " + esc(o.cancelReason || "nahi likha") + "<br>Phone: " + esc(o.phone) + "</div>";
-    }
-    h += "<div class='btns'>";
-    for(var k=0;k<4;k++){
-      h += "<button onclick=\"setSt('" + id + "'," + k + ")\">" + names[k] + "</button>";
-    }
-    h += "<button onclick=\"setSt('" + id + "',4)\">Cancel</button>";
-    h += "</div></div>";
-  }
-  $("orders").innerHTML = h;
-}
-
-function setSt(id, s){
-  if(db) db.ref("orders/" + id + "/status").set(s);
-}
-
-function drawAct(d){
-  var ids = Object.keys(d).reverse();
-  if(!ids.length){
-    $("act").innerHTML = "<div class='box'>Abhi koi activity nahi.</div>";
-    return;
-  }
-  var h = "";
-  for(var i=0;i<ids.length;i++){
-    var a = d[ids[i]];
-    h += "<div class='box'><b>" + esc(a.name) + "</b> " + esc(a.phone) + "<br>" + esc(a.what) + "<br><small>" + esc(a.when) + "</small></div>";
-  }
-  $("act").innerHTML = h;
-}
-
-$("loginBtn").addEventListener("click", doLogin);
-$("outBtn").addEventListener("click", logout);
-$("t1").addEventListener("click", function(){ tab(1); });
-$("t2").addEventListener("click", function(){ tab(2); });
-$("pw").addEventListener("keydown", function(e){ if(e.key === "Enter") doLogin(); });
-
-try{
-  if(localStorage.getItem("adm") === "1") showApp();
-}catch(e){}
 </script>
 </body>
 </html>
