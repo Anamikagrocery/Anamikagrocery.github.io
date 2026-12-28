@@ -5,29 +5,104 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anamika Admin</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:10px}
-.box{background:#fff;border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 1px 4px #0003}
-button{padding:10px 12px;border:0;border-radius:8px;background:#f8cb46;font-weight:bold;margin:3px}
-input{padding:10px;width:80%;font-size:16px}
-.tabs button{background:#ddd}
-.red{background:#ffe1e1;padding:8px;border-radius:8px;margin-top:6px}
-h2{margin:4px 0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,Arial,sans-serif;background:#f3f4f6;color:#1c1c1c}
+button{transition:transform .12s ease}
+button:active{transform:scale(.95)}
+.top{background:#f8cb46;padding:14px;font-size:20px;font-weight:800;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
+.menu{display:flex;overflow-x:auto;background:#fff;padding:6px;gap:6px;position:sticky;top:52px;z-index:4;border-bottom:1px solid #ddd}
+.menu button{flex:none;padding:10px 14px;border:0;border-radius:10px;background:#eee;font-weight:700;font-size:14px}
+.menu button.on{background:#f8cb46}
+.box{background:#fff;border-radius:12px;padding:12px;margin:10px;box-shadow:0 1px 4px #0002}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;font-size:16px;border:1px solid #ccc;border-radius:8px}
+.btn{padding:11px 14px;border:0;border-radius:8px;background:#f8cb46;font-weight:800;margin:3px 3px 3px 0;font-size:14px}
+.red{background:#ffb4b4}
+.grn{background:#a8e6b0}
+.cancel{background:#ffe1e1;padding:8px;border-radius:8px;margin-top:6px}
+.stat{display:flex;gap:8px;margin:10px}
+.stat div{flex:1;background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 1px 4px #0002}
+.stat b{display:block;font-size:22px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee;gap:8px}
+.tag{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700;background:#eee}
 </style>
 </head>
 <body>
-<div id="login" class="box">
+
+<div id="login" class="box" style="margin-top:40px">
 <h2>Admin Login</h2>
 <input id="pw" type="password" placeholder="Password">
-<button onclick="doLogin()">Login</button>
+<button class="btn" onclick="doLogin()">Login</button>
 </div>
 
 <div id="app" style="display:none">
-<div class="tabs">
-<button onclick="tab('o')">Orders</button>
-<button onclick="tab('a')">Activity</button>
+<div class="top"><span>Admin Panel</span><span id="shopst" class="tag"></span></div>
+<div class="menu" id="menu"></div>
+
+<div id="t_dash">
+<div class="stat">
+<div><b id="d1">0</b>Aaj ke order</div>
+<div><b id="d2">0</b>Naye</div>
+<div><b id="d3">Rs 0</b>Aaj ki bikri</div>
+</div>
+<div class="box">
+<b>Dukaan</b><br>
+<button class="btn grn" onclick="setShop(true)">Dukaan KHOLO</button>
+<button class="btn red" onclick="setShop(false)">Dukaan BAND karo</button>
 </div>
 <div id="orders"></div>
-<div id="act" style="display:none"></div>
+</div>
+
+<div id="t_prod" style="display:none">
+<div class="box">
+<b>Naya saaman jodein</b>
+<input id="np_cat" placeholder="Category (jaise Snacks)">
+<input id="np_name" placeholder="Saaman ka naam">
+<input id="np_size" placeholder="Size (jaise 50 ml)">
+<input id="np_price" type="number" placeholder="Daam (Rs)">
+<input id="np_img" placeholder="Photo ka naam (jaise cc.jpg) - optional">
+<button class="btn" onclick="addProd()">Jodein</button>
+</div>
+<div class="box"><b>Jode hue naye saaman</b><div id="plist"></div></div>
+<div class="box"><b>Stock khatam saaman</b><br><small>Jo saaman yahan "Khatam" hoga, customer ko dikhega "Out of stock" (customer site mein ye jodna baaki hai)</small><div id="olist"></div></div>
+</div>
+
+<div id="t_del" style="display:none">
+<div class="box">
+<b>Delivery charge (Rs)</b>
+<input id="f1" type="number" placeholder="100 meter tak">
+<input id="f2" type="number" placeholder="300 meter tak">
+<input id="f3" type="number" placeholder="1 km tak">
+<input id="f4" type="number" placeholder="2 km tak">
+<input id="f5" type="number" placeholder="3 km tak">
+<button class="btn" onclick="saveFees()">Save</button>
+<p><small>Ye charge database mein save hote hain. Customer site ko inhe padhne ke liye alag se update chahiye.</small></p>
+</div>
+</div>
+
+<div id="t_coup" style="display:none">
+<div class="box">
+<b>Naya coupon</b>
+<input id="cp_code" placeholder="Coupon code (jaise SAVE10)">
+<input id="cp_amt" type="number" placeholder="Kitne Rs ki chhoot">
+<input id="cp_min" type="number" placeholder="Kam se kam order (Rs)">
+<button class="btn" onclick="addCoupon()">Jodein</button>
+</div>
+<div class="box"><b>Coupons</b><div id="clist"></div></div>
+<div class="box">
+<b>Taaza khabar (offer)</b>
+<textarea id="ann" rows="2" placeholder="Customer ko dikhane ka sandesh"></textarea>
+<button class="btn" onclick="saveAnn()">Save</button>
+</div>
+</div>
+
+<div id="t_comp" style="display:none">
+<div class="box"><b>Cancel hue order aur wajah</b><div id="cancels"></div></div>
+</div>
+
+<div id="t_rep" style="display:none">
+<div class="box"><b>Bikri ki report</b><div id="report"></div></div>
+<div class="box"><b>Customer activity</b><div id="act"></div></div>
+</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -36,95 +111,183 @@ h2{margin:4px 0}
 var PASSWORD="anamika2026";
 firebase.initializeApp({databaseURL:"https://anamika-grocery-default-rtdb.firebaseio.com"});
 var db=firebase.database();
-var started=false,firstLoad=true,lastCount=0;
+var started=false,firstLoad=true,lastCount=0,ORD={};
+var NAMES=["Order mil gaya","Pack ho raha hai","Raaste mein","Pahunch gaya","Cancelled"];
+var TABS=[["dash","Live Dashboard"],["prod","Products"],["del","Delivery Charges"],["coup","Coupons & Offers"],["comp","Complaints & Refunds"],["rep","Reports"]];
 
-function esc(s){
-return String(s===undefined||s===null?"":s).replace(/[&<>"]/g,function(c){
-return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});
-}
+function el(i){return document.getElementById(i)}
+function esc(s){return String(s===undefined||s===null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
 function doLogin(){
-if(document.getElementById("pw").value===PASSWORD){
-document.getElementById("login").style.display="none";
-document.getElementById("app").style.display="block";
-start();
-}else{alert("Galat password");}
+ if(el("pw").value===PASSWORD){
+  el("login").style.display="none";el("app").style.display="block";start();
+ }else{alert("Galat password")}
 }
 
 function tab(t){
-document.getElementById("orders").style.display=t==="o"?"block":"none";
-document.getElementById("act").style.display=t==="a"?"block":"none";
+ TABS.forEach(function(x){el("t_"+x[0]).style.display=(x[0]===t)?"block":"none"});
+ var bs=el("menu").getElementsByTagName("button");
+ TABS.forEach(function(x,i){bs[i].className=(x[0]===t)?"on":""});
 }
 
 function itemsText(o){
-var it=o.items||o.cart||o.products;
-if(!it)return "(items nahi mile)";
-var arr=Array.isArray(it)?it:Object.keys(it).map(function(k){return it[k];});
-return arr.filter(Boolean).map(function(i){
-if(typeof i==="string")return esc(i);
-var n=i.name||i.n||i.item||"";
-var s=i.size||i.s||"";
-var q=i.qty||i.q||i.count||1;
-var p=i.price||i.p||"";
-return esc(n)+" "+esc(s)+" x"+esc(q)+(p!==""?" = Rs "+esc(p*q):"");
-}).join("<br>");
+ var it=o.items;
+ if(!it)return "(items nahi mile)";
+ if(typeof it==="string")return esc(it).split(", ").join("<br>");
+ var arr=Array.isArray(it)?it:Object.keys(it).map(function(k){return it[k]});
+ return arr.filter(Boolean).map(function(i){return typeof i==="string"?esc(i):esc(i.name||i.n||"")+" x"+esc(i.qty||i.q||1)}).join("<br>");
+}
+
+function isToday(t){
+ if(!t)return false;
+ var a=new Date(t),b=new Date();
+ return a.getDate()===b.getDate()&&a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear();
 }
 
 function drawOrders(data){
-var ids=Object.keys(data||{}).reverse();
-if(!firstLoad&&ids.length>lastCount){alert("Naya order aaya!");}
-lastCount=ids.length;firstLoad=false;
-var h="";
-if(!ids.length)h="<div class='box'>Abhi koi order nahi</div>";
-ids.forEach(function(id){
-var o=data[id]||{};
-var st=Number(o.status||0);
-var names=["Order mil gaya","Pack ho raha hai","Raaste mein","Pahunch gaya","Cancelled"];
-var total=o.total||o.grand||o.amount||o.totalAmount||"";
-h+="<div class='box'>";
-h+="<b>"+esc(o.name||o.customer||"")+"</b> ";
-h+="<a href='tel:"+esc(o.phone)+"'>"+esc(o.phone)+"</a><br>";
-h+=esc(o.address||o.addr||"")+"<br>";
-if(o.lat&&o.lng){
-h+="<a target='_blank' href='https://maps.google.com/?q="+esc(o.lat)+","+esc(o.lng)+"'>Map</a> ";
+ ORD=data||{};
+ var ids=Object.keys(ORD).reverse();
+ if(!firstLoad&&ids.length>lastCount){try{alert("Naya order aaya!")}catch(e){}}
+ lastCount=ids.length;firstLoad=false;
+ var h="",today=0,fresh=0,sales=0;
+ ids.forEach(function(id){
+  var o=ORD[id]||{},st=Number(o.status||0);
+  if(isToday(o.time)){today++;if(st!==4)sales+=Number(o.total||0)}
+  if(st===0)fresh++;
+  h+="<div class='box'>";
+  h+="<b>"+esc(o.name)+"</b> <a href='tel:"+esc(o.phone)+"'>"+esc(o.phone)+"</a> <small>("+esc(id)+")</small><br>";
+  h+=esc(o.address)+"<br>";
+  if(o.location)h+="<a target='_blank' href='"+esc(o.location)+"'>Map</a> ";
+  if(o.distance)h+=" "+esc(o.distance)+" km";
+  h+="<hr>"+itemsText(o)+"<hr>";
+  h+="Delivery: Rs "+esc(o.delivery)+"<br><b>Total: Rs "+esc(o.total)+"</b><br>";
+  h+=esc(o.payment)+"<br>Status: <b>"+NAMES[st]+"</b><br>";
+  if(st===4){
+   h+="<div class='cancel'>Wajah: "+esc(o.cancelReason||"")+"<br>Phone: "+esc(o.phone)+"</div>";
+  }else{
+   for(var i=0;i<4;i++){h+="<button class='btn' onclick=\"setSt('"+id+"',"+i+")\">"+NAMES[i]+"</button>"}
+   h+="<button class='btn red' onclick=\"setSt('"+id+"',4)\">Cancel</button>";
+  }
+  h+="</div>";
+ });
+ el("orders").innerHTML=h||"<div class='box'>Abhi koi order nahi</div>";
+ el("d1").textContent=today;el("d2").textContent=fresh;el("d3").textContent="Rs "+sales;
+ drawCancels(ids);drawReport(ids);
 }
-if(o.distance)h+=esc(o.distance)+" km<br>";
-h+="<hr>"+itemsText(o)+"<hr>";
-if(o.delivery!==undefined)h+="Delivery: Rs "+esc(o.delivery)+"<br>";
-h+="<b>Total: Rs "+esc(total)+"</b><br>";
-h+="Payment: "+esc(o.payment||o.pay||o.mode||"")+"<br>";
-h+="Status: <b>"+names[st]+"</b><br>";
-if(st===4){
-h+="<div class='red'>Cancel reason: "+esc(o.cancelReason||"")+"<br>Phone: "+esc(o.phone)+"</div>";
-}else{
-for(var i=0;i<4;i++){
-h+="<button onclick=\"setSt('"+id+"',"+i+")\">"+names[i]+"</button>";
+
+function drawCancels(ids){
+ var h="";
+ ids.forEach(function(id){
+  var o=ORD[id]||{};
+  if(Number(o.status)===4){
+   h+="<div class='row'><div>"+esc(o.name)+" "+esc(o.phone)+"<br><small>"+esc(o.cancelReason||"")+"</small></div><b>Rs "+esc(o.total)+"</b></div>";
+  }
+ });
+ el("cancels").innerHTML=h||"Koi cancel order nahi";
 }
-h+="<button style='background:#f99' onclick=\"setSt('"+id+"',4)\">Cancel</button>";
+
+function drawReport(ids){
+ var days={};
+ ids.forEach(function(id){
+  var o=ORD[id]||{};
+  if(Number(o.status)===4||!o.time)return;
+  var d=new Date(o.time),k=d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
+  if(!days[k])days[k]={n:0,s:0};
+  days[k].n++;days[k].s+=Number(o.total||0);
+ });
+ var h="";
+ Object.keys(days).forEach(function(k){h+="<div class='row'><span>"+k+" ("+days[k].n+" order)</span><b>Rs "+days[k].s+"</b></div>"});
+ el("report").innerHTML=h||"Abhi koi bikri nahi";
 }
-h+="</div>";
-});
-document.getElementById("orders").innerHTML=h;
+
+function setSt(id,s){db.ref("orders/"+id+"/status").set(s)}
+
+function setShop(v){db.ref("settings/shopOpen").set(v)}
+
+function addProd(){
+ var c=el("np_cat").value.trim(),n=el("np_name").value.trim(),s=el("np_size").value.trim(),p=Number(el("np_price").value);
+ if(!c||!n||!s||!p){alert("Category, naam, size aur daam bharein");return}
+ db.ref("newProducts").push({cat:c,name:n,size:s,price:p,img:el("np_img").value.trim(),time:Date.now()});
+ ["np_cat","np_name","np_size","np_price","np_img"].forEach(function(i){el(i).value=""});
 }
+
+function drawProds(data){
+ var h="";
+ Object.keys(data||{}).forEach(function(k){
+  var p=data[k];
+  h+="<div class='row'><span>"+esc(p.name)+" "+esc(p.size)+" - Rs "+esc(p.price)+"</span><span><button class='btn' onclick=\"newPrice('"+k+"')\">Rate</button><button class='btn red' onclick=\"delProd('"+k+"')\">Hatao</button></span></div>";
+ });
+ el("plist").innerHTML=h||"Abhi koi naya saaman nahi";
+}
+function newPrice(k){
+ var v=prompt("Naya daam (Rs)");
+ if(v&&Number(v)>0)db.ref("newProducts/"+k+"/price").set(Number(v));
+}
+function delProd(k){if(confirm("Hata dein?"))db.ref("newProducts/"+k).remove()}
+
+function drawOut(data){
+ var h="";
+ Object.keys(data||{}).forEach(function(k){
+  h+="<div class='row'><span>"+esc(k)+"</span><button class='btn grn' onclick=\"stockBack('"+k+"')\">Wapas aaya</button></div>";
+ });
+ el("olist").innerHTML=h+"<input id='out_name' placeholder='Saaman ka naam (khatam)'><button class='btn red' onclick='stockOut()'>Khatam karo</button>";
+}
+function stockOut(){
+ var n=el("out_name").value.trim();
+ if(n)db.ref("outOfStock/"+n.replace(/[.#$\[\]\/]/g," ")).set(true);
+}
+function stockBack(k){db.ref("outOfStock/"+k).remove()}
+
+function saveFees(){
+ var f=[el("f1").value,el("f2").value,el("f3").value,el("f4").value,el("f5").value].map(Number);
+ db.ref("settings/fees").set(f);
+ alert("Save ho gaya");
+}
+
+function addCoupon(){
+ var c=el("cp_code").value.trim().toUpperCase(),a=Number(el("cp_amt").value),m=Number(el("cp_min").value||0);
+ if(!c||!a){alert("Code aur chhoot bharein");return}
+ db.ref("coupons/"+c).set({amount:a,min:m});
+ el("cp_code").value="";el("cp_amt").value="";el("cp_min").value="";
+}
+function drawCoupons(data){
+ var h="";
+ Object.keys(data||{}).forEach(function(k){
+  var c=data[k];
+  h+="<div class='row'><span>"+esc(k)+" - Rs "+esc(c.amount)+" off (kam se kam Rs "+esc(c.min)+")</span><button class='btn red' onclick=\"delCoupon('"+k+"')\">Hatao</button></div>";
+ });
+ el("clist").innerHTML=h||"Koi coupon nahi";
+}
+function delCoupon(k){db.ref("coupons/"+k).remove()}
+function saveAnn(){db.ref("settings/announcement").set(el("ann").value);alert("Save ho gaya")}
 
 function drawAct(data){
-var ids=Object.keys(data||{}).reverse().slice(0,50);
-var h="";
-ids.forEach(function(id){
-var a=data[id]||{};
-h+="<div class='box'>"+esc(a.name||"")+" "+esc(a.phone||"")+"<br>"+esc(a.text||a.action||JSON.stringify(a))+"</div>";
-});
-document.getElementById("act").innerHTML=h||"<div class='box'>Kuch nahi</div>";
-}
-
-function setSt(id,s){
-db.ref("orders/"+id+"/status").set(s);
+ var ids=Object.keys(data||{}).reverse().slice(0,50),h="";
+ ids.forEach(function(id){
+  var a=data[id]||{};
+  h+="<div class='row'><span>"+esc(a.name)+" "+esc(a.phone)+"<br><small>"+esc(a.event||a.text||"")+"</small></span></div>";
+ });
+ el("act").innerHTML=h||"Kuch nahi";
 }
 
 function start(){
-if(started)return;started=true;
-db.ref("orders").on("value",function(s){drawOrders(s.val());});
-db.ref("activity").limitToLast(50).on("value",function(s){drawAct(s.val());});
+ if(started)return;started=true;
+ el("menu").innerHTML=TABS.map(function(x){return "<button onclick=\"tab('"+x[0]+"')\">"+x[1]+"</button>"}).join("");
+ tab("dash");
+ db.ref("orders").on("value",function(s){drawOrders(s.val())});
+ db.ref("activity").limitToLast(50).on("value",function(s){drawAct(s.val())});
+ db.ref("newProducts").on("value",function(s){drawProds(s.val())});
+ db.ref("outOfStock").on("value",function(s){drawOut(s.val())});
+ db.ref("coupons").on("value",function(s){drawCoupons(s.val())});
+ db.ref("settings/shopOpen").on("value",function(s){
+  var v=s.val();
+  el("shopst").textContent=(v===false)?"Dukaan band":"Dukaan khuli";
+ });
+ db.ref("settings/fees").once("value",function(s){
+  var f=s.val()||[15,30,60,86,120];
+  for(var i=0;i<5;i++)el("f"+(i+1)).value=f[i];
+ });
+ db.ref("settings/announcement").once("value",function(s){el("ann").value=s.val()||""});
 }
 </script>
 </body>
