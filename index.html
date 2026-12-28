@@ -9,6 +9,8 @@
 body.dark{--bg:#121212;--card:#1e1e1e;--text:#f1f1f1;--sub:#aaa;--line:#333}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:150px}
+button,.pay,.box[onclick]{transition:transform .12s ease,opacity .12s ease}
+button:active,.pay:active,.box[onclick]:active{transform:scale(.95);opacity:.85}
 .hdr{background:var(--main);color:#1c1c1c;padding:12px 14px 10px;position:sticky;top:0;z-index:5}
 .top{display:flex;justify-content:space-between;align-items:center}
 .eta{font-size:22px;font-weight:800}
@@ -28,11 +30,17 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 .sec{padding:6px 14px 0;font-size:17px;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px}
 .card{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.img{width:100%;height:110px;border-radius:10px;margin-bottom:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px}
+.img img{width:100%;height:100%;object-fit:contain}
 .nm{font-size:15px;font-weight:700}
 .sz{font-size:13px;color:var(--sub);margin:2px 0 8px}
 .pr{font-size:16px;font-weight:800}
 .old{text-decoration:line-through;color:#999;font-size:12px;margin-left:4px;font-weight:400}
 .off{display:inline-block;background:#2a9d3a;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.chip{padding:6px 10px;border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;font-size:13px;font-weight:700}
+.chip.on{border-color:#2a9d3a;background:#e8f6ea;color:#1c1c1c}
+body.dark .chip.on{background:#1f3a24;color:#f1f1f1}
 .add{width:100%;margin-top:10px;padding:10px;border:2px solid #2a9d3a;background:var(--card);color:#2a9d3a;font-size:15px;font-weight:800;border-radius:10px}
 .qty{display:flex;align-items:center;justify-content:space-between;margin-top:10px;background:#2a9d3a;color:#fff;border-radius:10px;font-weight:800;font-size:17px}
 .qty button{background:none;border:0;color:#fff;font-size:22px;padding:6px 16px;font-weight:800}
@@ -214,36 +222,46 @@ var db=null;
 try{firebase.initializeApp({databaseURL:DB_URL});db=firebase.database()}catch(e){db=null}
 var STAGES=["Order mil gaya","Saaman pack ho raha hai","Raaste mein","Pahunch gaya"];
 var REASONS=["Galti se order ho gaya","Saaman badalna hai","Address galat hai","Der ho rahi hai","Kisi aur jagah se le liya","Doosri wajah"];
+/* Har item: [category, naam, [[size,price],...], photo file ya ""] */
 var P=[
-["Atta/Daal","Tata namak",[["1kg",30]]],
-["Atta/Daal","Aata",[["5kg",190],["25kg",840]]],
-["Atta/Daal","Shakkar",[["1kg",65]]],
-["Atta/Daal","Besan",[["500g",65],["1kg",130]]],
-["Atta/Daal","Maida",[["500g",25],["1kg",50]]],
-["Atta/Daal","Daliya",[["500g",25],["1kg",50]]],
-["Atta/Daal","Sabudana",[["500g",80]]],
-["Atta/Daal","Toor daal",[["1kg",150]]],
-["Atta/Daal","Masoor daal",[["1kg",125]]],
-["Atta/Daal","Moong daal",[["1kg",120]]],
-["Atta/Daal","Moongfali",[["1kg",160]]],
-["Atta/Daal","Pasta",[["pack",60]]],
-["Dry Fruit","Kaju",[["1kg",1000]]],
-["Dry Fruit","Badam",[["1kg",1000]]],
-["Tel/Ghee","Sanchi ghee",[["200g",150],["500g",330]]],
-["Tel/Ghee","Sarson tel",[["500ml",120],["1L",220]]],
-["Tel/Ghee","Do phool tel",[["500ml",120],["1L",220]]],
-["Masale","Everest garam masala",[["60g",55]]],
-["Masale","Neeraj achaar",[["small",45],["big",90]]],
-["Chai","Tata Tea",[["10",10],["25",25],["60",60],["110",110]]],
-["Chai","Tata Tazza",[["10",10],["25",25],["60",60],["110",110]]],
-["Chai","Red Label",[["small",30],["big",125]]],
-["Snacks","Biscuit",[["5",5],["10",10]]],
-["Snacks","Haldiram namkeen",[["5",5],["10",10]]],
-["Snacks","Rakesh namkeen",[["pack",75]]]
+["Atta/Daal","Tata namak",[["1kg",30]],""],
+["Atta/Daal","Aata",[["5kg",190],["25kg",840]],""],
+["Atta/Daal","Shakkar",[["1kg",65]],""],
+["Atta/Daal","Besan",[["500g",65],["1kg",130]],""],
+["Atta/Daal","Maida",[["500g",25],["1kg",50]],""],
+["Atta/Daal","Daliya",[["500g",25],["1kg",50]],""],
+["Atta/Daal","Sabudana",[["500g",80]],""],
+["Atta/Daal","Toor daal",[["1kg",150]],""],
+["Atta/Daal","Masoor daal",[["1kg",125]],""],
+["Atta/Daal","Moong daal",[["1kg",120]],""],
+["Atta/Daal","Moongfali",[["1kg",160]],""],
+["Atta/Daal","Pasta",[["pack",60]],""],
+["Dry Fruit","Kaju",[["1kg",1000]],""],
+["Dry Fruit","Badam",[["1kg",1000]],""],
+["Tel/Ghee","Sanchi ghee",[["200g",150],["500g",330]],""],
+["Tel/Ghee","Sarson tel",[["500ml",120],["1L",220]],""],
+["Tel/Ghee","Do phool tel",[["500ml",120],["1L",220]],""],
+["Masale","Everest garam masala",[["60g",55]],""],
+["Masale","Neeraj achaar",[["small",45],["big",90]],""],
+["Chai","Tata Tea",[["10",10],["25",25],["60",60],["110",110]],""],
+["Chai","Tata Tazza",[["10",10],["25",25],["60",60],["110",110]],""],
+["Chai","Red Label",[["small",30],["big",125]],""],
+["Snacks","Biscuit",[["5",5],["10",10]],""],
+["Snacks","Haldiram namkeen",[["5",5],["10",10]],""],
+["Snacks","Rakesh namkeen",[["pack",75]],""],
+["Beauty","Clean & Clear Foaming Face Wash",[["50 ml",99],["100 ml",199]],"cc.jpg"],
+["Beauty","Opal Moisturising Lotion",[["50 ml",120]],"opal.jpg"],
+["Beauty","Joy Skin Fruits Moisturiser",[["200 ml",220]],"skin.jpg"],
+["Beauty","Himalaya Lip Balm Mini",[["1 pc",20]],"himlip.jpg"],
+["Beauty","Joy Lip Balm",[["5 g",20]],"joylip.jpg"],
+["Beauty","Boro Plus Vasocare Jelly",[["1 pc",5]],"vaso.jpg"],
+["Beauty","WhiteTone Face Powder",[["35 g",65]],"white.jpg"],
+["Beauty","Joy Honey & Almonds / Skin Fruits Cream",[["15 ml",10]],"joy2.jpg"],
+["Beauty","Himalaya Neem Face Wash",[["50 ml",90],["100 ml",189]],"neem100.jpg"]
 ];
-var ICONS={"All":"&#128722;","Atta/Daal":"&#127806;","Dry Fruit":"&#129340;","Tel/Ghee":"&#129380;","Masale":"&#127798;","Chai":"&#9749;","Snacks":"&#127850;"};
+var ICONS={"All":"&#128722;","Atta/Daal":"&#127806;","Dry Fruit":"&#129340;","Tel/Ghee":"&#129380;","Masale":"&#127798;","Chai":"&#9749;","Snacks":"&#127850;","Beauty":"&#128132;"};
 var COLORS=["#f8cb46","#e53935","#2a9d3a","#1a73e8","#8e24aa"];
-var cat="All",C={},pay="COD",loc="",dist=null,fee=30,paidApp="",user=null,after=null;
+var cat="All",C={},SEL={},pay="COD",loc="",dist=null,fee=30,paidApp="",user=null,after=null;
 var el=function(id){return document.getElementById(id)};
 function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -253,6 +271,11 @@ P.forEach(function(p){if(cats.indexOf(p[0])<0)cats.push(p[0])});
 el("nav").innerHTML=cats.map(function(c){return '<button class="cat" onclick="setCat(\''+c+'\')"><i>'+(ICONS[c]||"&#128230;")+'</i>'+c+'</button>'}).join("");
 el("catlist").innerHTML=cats.map(function(c){return '<div class="box" onclick="setCat(\''+c+'\');tabHome()" style="font-size:17px;font-weight:700">'+(ICONS[c]||"")+' '+c+'</div>'}).join("");
 function setCat(c){cat=c;show()}
+function selSize(i,j){SEL[i]=j;show()}
+function imgBox(p){
+ if(!p[3])return "";
+ return '<div class="img"><img src="'+p[3]+'" alt="" onerror="this.parentNode.innerHTML=\'&#128230;\'"></div>';
+}
 function show(){
  var s=el("q").value.toLowerCase();
  var bs=el("nav").getElementsByTagName("button");
@@ -260,13 +283,21 @@ function show(){
  var h="";
  P.forEach(function(p,i){
   if((cat!="All"&&p[0]!=cat)||p[1].toLowerCase().indexOf(s)<0)return;
-  p[2].forEach(function(v,j){
-   var k=i+"_"+j,n=C[k]||0;
+  var multi=p[2].length>1;
+  if(multi){
+   var j=SEL[i]||0,v=p[2][j],k=i+"_"+j,n=C[k]||0;
+   var chips='<div class="chips">'+p[2].map(function(x,jj){return '<button class="chip'+(jj==j?' on':'')+'" onclick="selSize('+i+','+jj+')">'+x[0]+'</button>'}).join("")+'</div>';
    var pr='<span class="pr">Rs '+v[1]+'</span>';
    if(v[1]>100)pr+='<span class="old">Rs '+Math.round(v[1]/0.8)+'</span><br><span class="off">20% OFF</span>';
    var btn=n?'<div class="qty"><button onclick="ch(\''+k+'\',-1)">-</button>'+n+'<button onclick="ch(\''+k+'\',1)">+</button></div>':'<button class="add" onclick="ch(\''+k+'\',1)">ADD</button>';
-   h+='<div class="card"><div><div class="nm">'+p[1]+'</div><div class="sz">'+v[0]+'</div>'+pr+'</div>'+btn+'</div>';
-  });
+   h+='<div class="card"><div>'+imgBox(p)+'<div class="nm">'+p[1]+'</div>'+chips+pr+'</div>'+btn+'</div>';
+  }else{
+   var v1=p[2][0],k1=i+"_0",n1=C[k1]||0;
+   var pr1='<span class="pr">Rs '+v1[1]+'</span>';
+   if(v1[1]>100)pr1+='<span class="old">Rs '+Math.round(v1[1]/0.8)+'</span><br><span class="off">20% OFF</span>';
+   var btn1=n1?'<div class="qty"><button onclick="ch(\''+k1+'\',-1)">-</button>'+n1+'<button onclick="ch(\''+k1+'\',1)">+</button></div>':'<button class="add" onclick="ch(\''+k1+'\',1)">ADD</button>';
+   h+='<div class="card"><div>'+imgBox(p)+'<div class="nm">'+p[1]+'</div><div class="sz">'+v1[0]+'</div>'+pr1+'</div>'+btn1+'</div>';
+  }
  });
  el("list").innerHTML=h;
  bar();
@@ -396,6 +427,7 @@ function km(a,b,c,d){
  return 2*R*Math.asin(Math.sqrt(h));
 }
 function calcFee(d){
+ if(d<=0.1)return 15;
  if(d<=0.3)return 30;
  if(d<=1)return 60;
  if(d<=2)return 86;
@@ -416,7 +448,7 @@ function getLoc(){
   dist=km(SHOP_LAT,SHOP_LNG,p.coords.latitude,p.coords.longitude);
   var f=calcFee(dist);
   if(f<0){fee=0;e.textContent="Not available";a.innerHTML="Is jagah delivery nahi hai<small>Sirf 3 km tak delivery hoti hai ("+dist.toFixed(1)+" km door)</small>";}
-  else{fee=f;e.textContent=calcMin(dist)+" minutes";a.innerHTML="Delivery to your location<small>"+dist.toFixed(1)+" km door | Delivery charge Rs "+f+"</small>";}
+  else{fee=f;e.textContent=calcMin(dist)+" minutes";a.innerHTML="Delivery to your location<small>"+(dist<1?Math.round(dist*1000)+" meter":dist.toFixed(1)+" km")+" door | Delivery charge Rs "+f+"</small>";}
   bar();
  },function(){e.textContent="Location off";a.innerHTML="Location chalu karein<small>Bina location ke order nahi ho sakta. Safari settings mein location allow karein aur page dobara kholein.</small>"});
 }
